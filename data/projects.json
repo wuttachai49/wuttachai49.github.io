@@ -120,5 +120,18 @@
         ],
         "timeline": "Month 1: Guidelines review and planning | Month 2: Rule development | Month 3: Testing and validation | Month 4: LIS implementation",
         "notes": "Based on research from Thai institutions (Ramathibodi, Siriraj, Lopburi Cancer Hospital)"
+    },
+    {
+        "id": "cloudflare_tutorial",
+        "name": "Cloudflare Tutorial",
+        "description": "Beginner guide with workflow diagrams: publish web apps from GitHub files to Cloudflare Pages.",
+        "status": "Completed",
+        "targetDate": "Q4 2026",
+        "attachments": [
+            {
+                "name": "Open Tutorial",
+                "url": "projects/cloudflare-tutorial/index.html"
+            }
+        ]
     }
 ]

@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="../../js/theme.js"></script>
+<title>Cloudflare Tutorial - PANTONE LAB</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600;700&family=JetBrains+Mono&display=swap">
+<style>
+/* single reading column; vertical pipeline diagram */
+:root{--bg:#f3f6f5;--card:#fff;--fg:#14231f;--mute:#506560;--line:#c9d6d2;--accent:#0b6e5f;--warn:#8a5300;--warnbg:#fff3da;--code:#e6eeeb}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1715;--card:#16221f;--fg:#e4efec;--mute:#9db3ad;--line:#2d413c;--accent:#4fc7b0;--warn:#f3c065;--warnbg:#33270d;--code:#1f2f2b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1715;--card:#16221f;--fg:#e4efec;--mute:#9db3ad;--line:#2d413c;--accent:#4fc7b0;--warn:#f3c065;--warnbg:#33270d;--code:#1f2f2b;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:16px/1.65 Inter,system-ui,sans-serif}
+main{max-width:720px;margin:auto;padding-block:32px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:"Space Grotesk",system-ui,sans-serif;line-height:1.25;text-wrap:balance}
+h1{font-size:2rem;margin:0 0 8px}h2{font-size:1.35rem;margin:44px 0 12px}h3{font-size:1.05rem;margin:24px 0 6px}
+a{color:var(--accent)}.mute{color:var(--mute)}
+code,pre{font-family:"JetBrains Mono",ui-monospace,monospace;background:var(--code);border-radius:4px}
+code{padding:1px 5px;font-size:.88em;overflow-wrap:anywhere}pre{padding:12px;overflow-x:auto;font-size:.85rem}pre code{padding:0;overflow-wrap:normal}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.note{background:var(--warnbg);color:var(--fg);border:1px solid var(--warn);border-radius:6px;padding:10px 14px}
+.flow{list-style:none;padding:0;margin:0;text-align:center}
+.flow li{background:var(--card);border:2px solid var(--line);border-radius:8px;padding:10px 14px}
+.flow li.cf{border-color:var(--accent)}.flow b{display:block}
+.flow li+li{margin-top:34px;position:relative}
+.flow li+li::before{content:"↓";position:absolute;top:-33px;left:0;right:0;color:var(--accent);font-size:1.4rem}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:center;margin-top:12px}
+.split div{border:2px dashed var(--line);border-radius:8px;padding:10px;min-width:0}
+@media(max-width:480px){.split{grid-template-columns:1fr}}
+ol li,ul li{margin-bottom:6px}.flow li{margin-bottom:0}
+</style>
+<style>*{box-sizing:border-box}body{margin:0}</style>
+</head>
+<body>
+<main>
+<p><a href="../../projects.html">← Back to Projects</a></p>
+
+<h1>GitHub to Cloudflare Pages</h1>
+<p><b>Part 1</b> shows how your site works today. <b>Part 2</b> is an optional upgrade that publishes automatically from GitHub.</p>
+
+<h2>Part 1: Your setup today</h2>
+<p><b>GitHub keeps your saved files and shows your main website. Cloudflare runs your live Lab Tools apps.</b> Right now, pushing to GitHub does <b>not</b> update the apps on Cloudflare. You upload them yourself.</p>
+
+<h3>What visitors see</h3>
+<ol class="flow">
+<li><b>Menu page on GitHub</b><code>lab-tools.html</code>, with the “Open Web App” buttons</li>
+<li class="cf"><b>Live app on Cloudflare</b><code>pantone-lab-tools.pages.dev</code></li>
+</ol>
+<p>Someone with an old bookmark goes this way:</p>
+<ol class="flow">
+<li><b>Old app address on GitHub</b></li>
+<li><b>Redirect page</b>A small page that sends the visitor to the new address</li>
+<li class="cf"><b>Live app on Cloudflare</b></li>
+</ol>
+<p class="mute">Redirect page code was checked on the live site on 30 November 2026, but wasn't watched running in a browser. Data saved in a browser at the old address doesn't move to the new one.</p>
+
+<h3>Which folder do I use?</h3>
+<div class="scroll"><table>
+<tr><th>Folder or file</th><th>What to do</th></tr>
+<tr><td><code>cloudflare-lab-tools/</code></td><td><b>Create and edit apps here.</b> Upload this folder to Cloudflare.</td></tr>
+<tr><td><code>lab-tools/</code></td><td>Redirects only. Leave it alone and <b>never upload it to Cloudflare</b>, or the redirects replace your apps and loop.</td></tr>
+<tr><td><code>lab-tools.html</code></td><td>The menu page. Edit it when you add an app.</td></tr>
+</table></div>
+
+<h3>Flow: edit an app</h3>
+<ol class="flow">
+<li><b>1. Get the latest files</b><code>git pull --ff-only</code></li>
+<li><b>2. Edit and test on your Mac</b>In <code>cloudflare-lab-tools</code></li>
+<li class="cf"><b>3. Upload to Cloudflare</b>The live app changes</li>
+<li class="cf"><b>4. Test the live app</b></li>
+<li><b>5. Commit and push to GitHub</b>Your backup and history</li>
+</ol>
+
+<h3>Flow: add a new app</h3>
+<ol class="flow">
+<li><b>1. Make a folder with an index.html</b>For example <code>cloudflare-lab-tools/my-new-app/</code></li>
+<li class="cf"><b>2. Upload and test</b><code>pantone-lab-tools.pages.dev/my-new-app/</code></li>
+<li><b>3. Add a card and link</b>In <code>lab-tools.html</code></li>
+<li><b>4. Commit and push</b>The new app and the menu page</li>
+</ol>
+<p>A new app needs no redirect, because it has no old address.</p>
+
+<h3>Commands</h3>
+<p>Run one block at a time in Terminal. Run the first two <b>before you edit</b>. If either shows an error, stop and fix it.</p>
+<pre><code>cd ~/wuttachai49.github.io</code></pre>
+<pre><code>git pull --ff-only</code></pre>
+<p>After editing and testing, log in. In the browser, check the permissions before you click Allow. The login can request broad account access, including billing.</p>
+<pre><code>npx wrangler@latest login</code></pre>
+<p>Upload. <b>Everything in this folder becomes public</b>, so keep private files and data out. Always upload the whole folder.</p>
+<pre><code>npx wrangler@latest pages deploy ~/wuttachai49.github.io/cloudflare-lab-tools --project-name pantone-lab-tools --branch main</code></pre>
+<p>After testing the live app, see what changed:</p>
+<pre><code>git status</code></pre>
+<p>Add your app's folder. Replace <code>sigma-uncertainty-v2</code> with the one you changed.</p>
+<pre><code>git add cloudflare-lab-tools/sigma-uncertainty-v2</code></pre>
+<p>Only if you also changed the menu page:</p>
+<pre><code>git add lab-tools.html</code></pre>
+<pre><code>git commit -m "Update lab tools"</code></pre>
+<pre><code>git push</code></pre>
+<p>Optional, to remove Wrangler's access on this Mac:</p>
+<pre><code>npx wrangler@latest logout</code></pre>
+
+<h2>Part 2: Optional automatic publishing</h2>
+<p>You don't need this to keep using Part 1. Here you connect GitHub to Cloudflare once. After that, each push to your main branch publishes the <code>cloudflare-lab-tools</code> folder automatically.</p>
+<p class="mute">Setup and build settings were checked against Cloudflare's documentation on 30 November 2026. Items marked “not checked” come from general knowledge. This Git setup hasn't been tried on this account, and button names can change.</p>
+
+<h2>Workflow diagram</h2>
+<ol class="flow">
+<li><b>1. Your Mac</b>Edit files in <code>cloudflare-lab-tools</code> and test them</li>
+<li><b>2. Git commit</b>Save a version on your Mac</li>
+<li><b>3. Git push to GitHub</b>Send it to the <code>main</code> branch</li>
+<li class="cf"><b>4. Cloudflare detects the push</b>It gets the new files from GitHub</li>
+<li class="cf"><b>5. Cloudflare deploys</b>It publishes only the output folder, <code>cloudflare-lab-tools</code></li>
+</ol>
+<div class="split">
+<div><b>Success</b><br>The live site updates. Open it and test.</div>
+<div><b>Failure</b><br>Read the deployment log, fix, commit and push again. The last successful version should stay online (not checked).</div>
+</div>
+
+<h2>Words to know</h2>
+<div class="scroll"><table>
+<tr><th>Word</th><th>Meaning</th></tr>
+<tr><td>Repository (repo)</td><td>A project folder tracked by Git, with its history</td></tr>
+<tr><td>Commit</td><td>A saved version on your computer</td></tr>
+<tr><td>Push</td><td>Sends your commits to GitHub</td></tr>
+<tr><td>Branch</td><td>A separate line of work. <code>main</code> is your live one.</td></tr>
+<tr><td>Deploy</td><td>Publishes files to the website</td></tr>
+</table></div>
+
+<h2>Before you start</h2>
+<p>You need a GitHub account, a Cloudflare account and a repo containing your website. You already have these. If you start a new project, create a repo on GitHub, clone it to your Mac, add an <code>index.html</code> file, then commit and push.</p>
+<p class="note"><b>Your current project:</b> <code>pantone-lab-tools</code> was made by direct upload. A direct upload project probably can't be switched to Git (not checked). Create a second project, for example <code>pantone-lab-tools-git</code>. It gets a different address. Keep the old one online while you test.</p>
+
+<h2>Set up, one time</h2>
+<ol>
+<li>Sign in at <a href="https://dash.cloudflare.com">dash.cloudflare.com</a>.</li>
+<li>Go to <b>Workers &amp; Pages</b> → <b>Create application</b> → <b>Pages</b> → <b>Connect to Git</b>.</li>
+<li>Choose <b>GitHub</b> and sign in if asked.</li>
+<li>When GitHub asks about the <b>Cloudflare Workers &amp; Pages</b> app, choose <b>Only select repositories</b> and pick <code>wuttachai49.github.io</code>. Read the permissions before you approve.</li>
+<li>Select the repo, then <b>Install &amp; Authorize</b> if shown, then <b>Begin setup</b>.</li>
+<li>Enter these settings:
+<div class="scroll"><table>
+<tr><th>Setting</th><th>Your value</th></tr>
+<tr><td>Project name</td><td><code>pantone-lab-tools-git</code></td></tr>
+<tr><td>Production branch</td><td><code>main</code></td></tr>
+<tr><td>Framework preset, if shown</td><td>None</td></tr>
+<tr><td>Build command</td><td>Leave blank</td></tr>
+<tr><td>Build output directory</td><td><code>cloudflare-lab-tools</code> (push this folder to GitHub first)</td></tr>
+<tr><td>Root directory (advanced)</td><td>Leave as the repo root</td></tr>
+</table></div></li>
+<li>Check the output directory carefully. Using the repo root would publish your other website files too.</li>
+<li>Click <b>Save and Deploy</b>. This makes the apps public.</li>
+</ol>
+<p>If you only see a Workers setup, stop there. Workers uses different settings from this guide.</p>
+
+<h2>Test, then change your links</h2>
+<ol>
+<li>Copy the address Cloudflare shows. Add <code>/dilution-master/</code> or <code>/sigma-uncertainty-v2/</code> to open each app.</li>
+<li>Test buttons and calculations. In the Sigma app, also test import, export and printing.</li>
+<li>Browser-saved data doesn't move to a new address. Export saved work from the old app and import it into the new one.</li>
+<li>In <code>lab-tools.html</code>, change the <b>Open Web App</b> links to the new address.</li>
+<li>In both redirect pages inside <code>lab-tools/</code>, replace every old Cloudflare address with the new one. Commit and push these with the menu page. Until then, old bookmarks still go to the first project.</li>
+</ol>
+
+<h2>Daily update</h2>
+<p>Run these in Terminal, one block at a time. This example updates the Sigma app.</p>
+<p>Go to your repo:</p>
+<pre><code>cd ~/wuttachai49.github.io</code></pre>
+<p>Get the latest version. Do this before you edit. If it reports an error, stop and fix that first.</p>
+<pre><code>git pull --ff-only</code></pre>
+<p>Edit and test your file. Then review what changed:</p>
+<pre><code>git status</code></pre>
+<pre><code>git diff</code></pre>
+<p>Choose only the file you want, commit it and push:</p>
+<pre><code>git add cloudflare-lab-tools/sigma-uncertainty-v2/index.html</code></pre>
+<pre><code>git commit -m "Update Sigma calculator"</code></pre>
+<pre><code>git push</code></pre>
+<p>Open the project's <b>Deployments</b> page in Cloudflare, wait for success, then refresh your app. You don't need Wrangler for the Git project.</p>
+
+<h2>Branches and previews</h2>
+<p>By default, other branches also get preview deployments. Treat preview addresses as public. To turn them off, go to <b>Settings</b> → <b>Build</b> → <b>Branch control</b> and set <b>Preview branch</b> to <b>None</b>. To skip one deployment, start the commit message with <code>[CF-Pages-Skip]</code>.</p>
+<p>Your repo also holds your main website, so a push that changes only other files may start a deployment too. <b>Build watch paths</b> in the build settings can limit this to <code>cloudflare-lab-tools/*</code> (not checked).</p>
+
+<h2>If something goes wrong</h2>
+<div class="scroll"><table>
+<tr><th>Problem</th><th>Check</th></tr>
+<tr><td>Repo isn't listed</td><td>In <a href="https://github.com/settings/installations">GitHub installed apps</a>, configure the Cloudflare app's repository access.</td></tr>
+<tr><td>Main address says not found</td><td>This is expected if <code>cloudflare-lab-tools</code> has no <code>index.html</code> of its own. Open an app's address.</td></tr>
+<tr><td>App address says not found</td><td>Output directory is <code>cloudflare-lab-tools</code>, and spelling matches, including capital letters.</td></tr>
+<tr><td>Old page still shows</td><td>You pushed to <code>main</code>, the deployment succeeded, and your link points to the Git project's address.</td></tr>
+<tr><td>Deployment fails</td><td>Open its log and read the first error.</td></tr>
+<tr><td>A bad change is live</td><td>Run <code>git log --oneline</code>, then <code>git revert COMMIT_ID</code> using the bad commit's ID, then <code>git push</code>.</td></tr>
+</table></div>
+
+<h2>Free plan limits</h2>
+<ul>
+<li>500 builds per month, one at a time</li>
+<li>20,000 files per site</li>
+<li>25 MiB for each file</li>
+</ul>
+
+<h2>Safety</h2>
+<ul>
+<li>Don't commit passwords, keys, patient data or private company files.</li>
+<li>Limiting what Cloudflare publishes doesn't hide files in a public GitHub repo or on your GitHub Pages site.</li>
+</ul>
+
+<h2>Official documentation</h2>
+<ul>
+<li><a href="https://developers.cloudflare.com/pages/get-started/git-integration/">Get started with Git integration</a></li>
+<li><a href="https://developers.cloudflare.com/pages/configuration/git-integration/github-integration/">GitHub integration</a></li>
+<li><a href="https://developers.cloudflare.com/pages/configuration/build-configuration/">Build settings</a></li>
+<li><a href="https://developers.cloudflare.com/pages/configuration/branch-build-controls/">Branch controls</a></li>
+<li><a href="https://developers.cloudflare.com/pages/platform/limits/">Limits</a></li>
+</ul>
+</main>
+</body>
+</html>
