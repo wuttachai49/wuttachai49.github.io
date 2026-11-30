@@ -78,6 +78,7 @@ a{color:var(--pri)} .note{color:var(--mut);font-size:12px}
 .qg-guide{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:10px}
 .qg-guide div{border:1px solid var(--line);border-left:5px solid var(--pri);border-radius:8px;padding:8px 10px;font-size:12px}
 .print-only{display:none}
+.custombox{margin:8px 0}.custombox label{display:inline-flex;gap:6px;align-items:center}.custombox input{background:var(--inp);color:var(--ink);border:1px solid var(--pri);border-radius:8px;padding:7px 10px;font:inherit}.ctlist{margin:4px 0 0}.ctchip{display:inline-flex;gap:4px;align-items:center;border:1px solid var(--pri);border-radius:999px;padding:2px 4px 2px 10px}
 .need{font-weight:700}.need-ok{color:var(--ok)}.need-fix{color:var(--bad)}.need-watch{color:var(--warn)}
 .reflist{list-style:none;margin:6px 0;padding:0}.reflist li{margin:7px 0}.reflist a,.url{word-break:break-all;font-size:12px}.url{color:var(--mut)}
 .pg-ref{font-size:9.5px;color:var(--mut);margin-top:6px;word-break:break-all;line-height:1.35}.pg-ref b{color:var(--pri)}
@@ -321,16 +322,19 @@ function eqaRole(h){
   if(["groupsd","peersd","consensussd"].includes(n))return"gsd";
   return null;
 }
-function matchPreset(name,presets){
-  const n=norm(name);if(!n)return null;
-  let p=presets.find(x=>norm(x.test)===n);if(p)return p;
-  const alias={bun:"bunureanitrogen",urea:"bunureanitrogen",ureanitrogen:"bunureanitrogen",tbil:"bilirubintotal",totalbilirubin:"bilirubintotal",
+const ALIAS={bun:"bunureanitrogen",urea:"bunureanitrogen",ureanitrogen:"bunureanitrogen",tbil:"bilirubintotal",totalbilirubin:"bilirubintotal",
     cholesterol:"cholesteroltotal",totalcholesterol:"cholesteroltotal",hdl:"hdlcholesterol",ldl:"ldlcholesteroldirect",ldlcholesterol:"ldlcholesteroldirect",
     alp:"alkalinephosphatase",tp:"totalprotein",calcium:"calciumtotal",ca:"calciumtotal",hgb:"hemoglobin",hb:"hemoglobin",hct:"hematocrit",plt:"platelet",
     platelets:"platelet",wbc:"wbc",rbc:"rbc",na:"sodium",k:"potassium",cl:"chloride",mg:"magnesium",phos:"phosphorus",phosphate:"phosphorus",ua:"uricacid",
     uricacid:"uricacid",tg:"triglycerides",glu:"glucose",crea:"creatinine",hba1c:"hba1c"};
-  const a=alias[n];if(a){p=presets.find(x=>norm(x.test)===a);if(p)return p}
-  return presets.find(x=>n.length>=3&&(norm(x.test).startsWith(n)||n.startsWith(norm(x.test))))||null;
+const isAlias=(name,p)=>ALIAS[norm(name)]===norm(p.test);
+function matchPreset(name,presets){
+  const same=presets.find(x=>String(x.test).trim().toLowerCase()===String(name??"").trim().toLowerCase());if(same)return same;
+  const n=norm(name);if(!n)return null;
+  const base=presets.filter(x=>!x.custom);
+  let p=base.find(x=>norm(x.test)===n);if(p)return p;
+  const a=ALIAS[n];if(a){p=base.find(x=>norm(x.test)===a);if(p)return p}
+  return base.find(x=>n.length>=3&&(norm(x.test).startsWith(n)||n.startsWith(norm(x.test))))||null;
 }
 function srcOf(v,SRC){
   const n=norm(v);if(!n)return null;
@@ -436,8 +440,43 @@ function importUserTemplate(res,tables,presets,SRC){
   return true;
 }
 
+function customPreset(group,test,unit){
+  return{group,test,unit:unit||"",clia_pct:null,clia_abs:null,clia_text:"— (เทสกำหนดเอง)",ric:{CVI:null,CVg:null,I:0,B:null,TE:0},ex_levels:[],custom:true};
+}
+const sameName=(a,b)=>String(a).trim().toLowerCase()===String(b).trim().toLowerCase();
+/* custom tests declared by a file: "Custom tests" sheet, or data rows with TEa source = Custom whose name is not a known test */
+function findCustomTests(tables,presets,SRC){
+  const out=[],known=n=>presets.some(p=>sameName(p.test,n))||out.some(c=>sameName(c.test,n));
+  const add=(group,test,unit)=>{
+    if(!test||test.includes("|")||test.length>60||known(test))return;
+    out.push({group:["Biochemistry","CBC"].find(x=>norm(x)===norm(group))||"Biochemistry",test,unit:unit||""});
+  };
+  const sheets=[...tables].sort((a,b)=>/^custom tests$/i.test(b.name||"")-/^custom tests$/i.test(a.name||""));
+  for(const t of sheets){
+    const rows=t.rows||[],isList=/^custom tests$/i.test((t.name||"").trim());
+    let hi=-1,map={};
+    for(let i=0;i<Math.min(rows.length,25)&&hi<0;i++){
+      const m={};(rows[i]||[]).forEach((h,k)=>{const r=norm(h)==="unit"?"unit":roleOf(h);if(r&&!(r in m))m[r]=k});
+      if("test" in m&&(isList||"src" in m)){hi=i;map=m}
+    }
+    if(hi<0)continue;
+    for(let i=hi+1;i<rows.length;i++){
+      const r=rows[i]||[],g=k=>k in map?cellStr(r[map[k]]):"";
+      const name=g("test").replace(/\s+/g," ");
+      if(isList){add(g("group"),name,g("unit"));continue}
+      if(srcOf(g("src"),SRC)!==SRC.CUSTOM)continue;
+      const m=matchPreset(name,presets);   // keep common short names (e.g. HGB, ALP) mapped to the built-in test
+      if(m&&(isAlias(name,m)||(!/[^\x00-\x7f]/.test(name)&&norm(m.test)===norm(name))))continue;
+      add(g("group"),name,g("unit"));
+    }
+  }
+  return out;
+}
+
 function importTables(tables,presets,SRC){
-  const res={rows:{Biochemistry:[],CBC:[]},info:{},opts:{},eqa:{},meta:{},skipped:[],used:[],count:0,empty:0};
+  const customTests=findCustomTests(tables,presets,SRC);
+  presets=presets.concat(customTests.map(c=>customPreset(c.group,c.test,c.unit)));
+  const res={customTests,rows:{Biochemistry:[],CBC:[]},info:{},opts:{},eqa:{},meta:{},skipped:[],used:[],count:0,empty:0};
   importUserTemplate(res,tables,presets,SRC);
   for(const t of tables){
     const rows=t.rows||[];
@@ -485,7 +524,7 @@ function importTables(tables,presets,SRC){
       if(!bias&&map.bi.length)bias=map.bi.map(j=>cellStr(r[j])).filter(x=>x!==""&&isFinite(parseFloat(x))).join(", ");
       const row={test:p.test,level:cellStr(g("level"))||"L1",mean:cellStr(g("mean")),sd:cellStr(g("sd")),cvlist:cellStr(g("cvlist")),bias,
         uref:cellStr(g("uref"))||0,ucal:cellStr(g("ucal"))||0,k:cellStr(g("k"))||2,
-        src:srcOf(g("src"),SRC)||((p.clia_pct||p.clia_abs)?SRC.CLIA:SRC.RICOS),custom:cellStr(g("custom")),csrc:cellStr(g("csrc"))};
+        src:p.custom?SRC.CUSTOM:srcOf(g("src"),SRC)||((p.clia_pct||p.clia_abs)?SRC.CLIA:SRC.RICOS),custom:cellStr(g("custom")),csrc:cellStr(g("csrc"))};
       res.rows[grp].push(row);n++;res.count++;
       const mk=grp+"|"+p.test,mt=res.meta[mk]=res.meta[mk]||{};
       if(cellStr(g("method"))&&!mt.method)mt.method=cellStr(g("method"));
@@ -503,7 +542,7 @@ function importTables(tables,presets,SRC){
   return res;
 }
 
-const api={crc32,zipStore,makeXlsx,readZip,readXlsx,parseCsv,toCsv,importTables,matchPreset,norm};
+const api={crc32,zipStore,makeXlsx,readZip,readXlsx,parseCsv,toCsv,importTables,matchPreset,customPreset,norm};
 if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.IO=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
 
@@ -524,6 +563,11 @@ const PAGES=["📖 คู่มือการใช้งาน","Key-in Uncert
 const CALC_PAGES=["Key-in Uncertainty","Key-in EQA","Uncertainty","Key-in Sigma","Sigma & OPSpecs","QGI"];
 const KEY="mu-sigma-v3";
 const byName=n=>PRESETS.find(p=>p.test===n);
+const basePresets=()=>PRESETS.filter(p=>!p.custom);
+function syncCustom(){
+  for(let i=PRESETS.length-1;i>=0;i--)if(PRESETS[i].custom)PRESETS.splice(i,1);
+  state.customTests.forEach(c=>{if(!byName(c.test))PRESETS.push(IO.customPreset(c.group,c.test,c.unit))});
+}
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const $=id=>document.getElementById(id);
 
@@ -533,15 +577,17 @@ if(!PAGES.includes(state.tab))state.tab="Key-in Uncertainty";
 if(!GROUPS.includes(state.group))state.group="Biochemistry";
 state.info=Object.assign({hospital:"",lab:""},state.info||{});state.info.eqa=Object.assign({Biochemistry:"",CBC:""},state.info.eqa||{});
 state.info.analyzer=Object.assign({Biochemistry:"",CBC:""},state.info.analyzer||{});state.info.sn=Object.assign({Biochemistry:"",CBC:""},state.info.sn||{});
+state.customTests=Array.isArray(state.customTests)?state.customTests.filter(c=>c&&c.test&&GROUPS.includes(c.group)):[];syncCustom();
 state.opts=Object.assign({biasMethod:"abs",cvMethod:"avg",decide:"min",rules:"wg"},state.opts||{});state.eqa=state.eqa||{};state.meta=state.meta||{};
 ["dataset","period","preparedBy","approvedBy"].forEach(k=>{if(typeof state.info[k]!=="string")state.info[k]=""});
 state.info.iqc=state.info.iqc||{};GROUPS.forEach(g=>{state.info.iqc[g]=Object.assign({name:"",lot:["","",""],exp:["","",""]},state.info.iqc[g]||{})});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}};
 
 /* ---------- data model ---------- */
+function srcOfPreset(p){return p.custom?SRC.CUSTOM:(p.clia_pct||p.clia_abs)?SRC.CLIA:SRC.RICOS}
 function newRow(group,test,level){
   const p=test?byName(test):PRESETS.find(x=>x.group===group);
-  return{test:p.test,level:level||"L1",mean:"",sd:"",bias:"",uref:0,ucal:0,src:(p.clia_pct||p.clia_abs)?SRC.CLIA:SRC.RICOS,custom:"",csrc:"",k:2};
+  return{test:p.test,level:level||"L1",mean:"",sd:"",bias:"",uref:0,ucal:0,src:srcOfPreset(p),custom:"",csrc:"",k:2};
 }
 function seeded(str){let h=2166136261;for(const c of str)h=Math.imul(h^c.charCodeAt(0),16777619);
   return()=>{h+=0x6D2B79F5;let x=Math.imul(h^h>>>15,1|h);x^=x+Math.imul(x^x>>>7,61|x);return((x^x>>>14)>>>0)/4294967296}}
@@ -554,10 +600,10 @@ function exampleTrials(p){
   return out;
 }
 const trialBias=x=>{const lab=parseFloat(x.lab),gm=parseFloat(x.gm);return isFinite(lab)&&gm>0?(lab-gm)/gm*100:null};
-function exampleEqa(group){PRESETS.filter(p=>p.group===group).forEach(p=>{state.eqa[p.group+"|"+p.test]=exampleTrials(p)})}
+function exampleEqa(group){basePresets().filter(p=>p.group===group).forEach(p=>{state.eqa[p.group+"|"+p.test]=exampleTrials(p)})}
 function exampleRows(group){
   const out=[];
-  PRESETS.filter(p=>p.group===group).forEach(p=>{
+  basePresets().filter(p=>p.group===group).forEach(p=>{
     const bl=exampleTrials(p).map(trialBias).filter(x=>x!=null).map(x=>+x.toFixed(2)).join(", ");
     p.ex_levels.forEach(([m,sd],i)=>{
       const r=newRow(group,p.test,"L"+(i+1));r.mean=m;r.sd=sd;r.bias=bl;out.push(r)});
@@ -825,23 +871,24 @@ function pageKeyin(kind){
     ${biasCell(r)}${out("mb")}`;
     const rest=isU
       ?`${out("rms")}${inp("uref",r.uref,"width:54px")}${inp("ucal",r.ucal,"width:54px")}${inp("k",r.k,"width:40px")}${out("uc")}${out("U")}<td class="out l" data-o="res"></td>`
-      :`<td class="out l" data-o="clia"></td>${out("ric")}<td><select data-f="src">${Object.values(SRC).map(o=>`<option ${o===r.src?"selected":""}>${o}</option>`).join("")}</select></td>
+      :`<td class="out l" data-o="clia"></td>${out("ric")}<td><select data-f="src">${(byName(r.test)?.custom?[SRC.CUSTOM]:Object.values(SRC)).map(o=>`<option ${o===r.src?"selected":""}>${o}</option>`).join("")}</select></td>
     ${inp("custom",r.custom,"width:54px")}<td><input class="w2" data-f="csrc" placeholder="เช่น EQA/ผู้ผลิต/เอกสาร" value="${esc(r.csrc||"")}" style="width:170px"></td>${out("tea")}${out("sg")}${out("cl")}`;
     return`<tr data-i="${i}" ${trc(v)}>${common}${rest}<td><button class="del" title="เพิ่ม level ของ test นี้" data-add>+L</button><button class="del" data-del title="ลบแถว">✕</button></td></tr>`}).join("");
   const page=isU?"Key-in Uncertainty":"Key-in Sigma";
   $("view").innerHTML=`<p class="note"><b>${page}</b> — ${isU?"กรอกข้อมูลที่ใช้คิด Measurement Uncertainty (Mean, SD, EQA bias, u_ref, u_cal, k)":"กรอกข้อมูลที่ใช้คิด Sigma (Mean, SD, EQA bias, แหล่ง TEa) · TEa eff = Effective TEa (TEa ที่ใช้จริง) = max(TEa%, TEa abs/Mean×100) — ดูคำอธิบายในแท็บ “วิธีคำนวณ & คำอธิบาย”"} · Mean/SD/Bias ใช้ร่วมกับอีกหน้าเดียวกัน กรอกครั้งเดียวได้ผลทั้งสองหน้า · ต้องการคีย์ใน Excel? กด <b>⬇ Template</b> ด้านบน แล้ว <b>Import</b> กลับเข้ามา</p>
-    ${infoForm(g)}${settingsBar(isU?["bias","cv"]:["bias","cv","dec","rules"])}<div class="bar"><button class="btn" id="addRow">+ เพิ่มแถว (test ใหม่)</button><button class="btn" id="loadEx">โหลดข้อมูลตัวอย่าง</button>
+    ${infoForm(g)}${settingsBar(isU?["bias","cv"]:["bias","cv","dec","rules"])}<div class="bar"><button class="btn" id="addRow">+ เพิ่มแถว (test ใหม่)</button><button class="btn" id="addCustom" aria-expanded="${customOpen}">+ เทสใหม่ (กำหนดเอง)</button><button class="btn" id="loadEx">โหลดข้อมูลตัวอย่าง</button>
     <button class="btn" id="clearAll">ล้างทั้งหมด</button>
-    <span class="note">${g}: QC ${g==="CBC"?3:2} level ต่อ test เป็นค่าเริ่มต้น · กด <b>+L</b> เพื่อเพิ่ม level · ข้อมูลบันทึกในเบราว์เซอร์อัตโนมัติ</span></div>`+table(heads,body)+(isU?uncAbbrHtml():"");
+    <span class="note">${g}: QC ${g==="CBC"?3:2} level ต่อ test เป็นค่าเริ่มต้น · กด <b>+L</b> เพื่อเพิ่ม level · ข้อมูลบันทึกในเบราว์เซอร์อัตโนมัติ</span></div>`+customPanel(g)+table(heads,body)+(isU?uncAbbrHtml():"");
   bindInfoForm(g);bindSettings();
   $("addRow").onclick=()=>{rows.push(newRow(g));save();pageKeyin(kind)};
+  bindCustom(g,kind);
   $("loadEx").onclick=()=>{if(rows.length&&!confirm("แทนที่ข้อมูลของ "+g+" ด้วยข้อมูลตัวอย่าง?\nข้อมูลที่กรอกไว้ในกลุ่มนี้จะหาย (ควร Export สำรองก่อน)"))return;state.rows[g]=exampleRows(g);exampleEqa(g);save();pageKeyin(kind)};
   $("clearAll").onclick=()=>{if(confirm("ล้างข้อมูลทั้งหมดในกลุ่มนี้?")){state.rows[g]=[];Object.keys(state.eqa).filter(k=>k.startsWith(g+"|")).forEach(k=>delete state.eqa[k]);save();pageKeyin(kind)}};
   $("view").querySelectorAll("tr[data-i]").forEach(tr=>{
     const i=+tr.dataset.i;
     tr.querySelectorAll("[data-f]").forEach(el=>el.addEventListener(el.tagName==="SELECT"?"change":"input",()=>{
       rows[i][el.dataset.f]=el.value;
-      if(el.dataset.f==="test"){const p=byName(el.value);rows[i].src=(p.clia_pct||p.clia_abs)?SRC.CLIA:SRC.RICOS;save();pageKeyin(kind);return}
+      if(el.dataset.f==="test"){const p=byName(el.value);rows[i].src=srcOfPreset(p);if(p.custom){rows[i].custom="";rows[i].csrc=""}save();pageKeyin(kind);return}
       if(el.dataset.f==="src"){save();pageKeyin(kind);return}
       save();keyinOut(tr,kind)}));
     tr.querySelector("[data-add]").onclick=()=>{
@@ -853,12 +900,49 @@ function pageKeyin(kind){
     keyinOut(tr,kind);
   });
 }
+let customOpen=false;
+function customPanel(g){
+  const mine=state.customTests.filter(c=>c.group===g);
+  if(!customOpen&&!mine.length)return"";
+  return`<div class="doc custombox">${customOpen?`<form id="customForm" class="bar" autocomplete="off"><label>ชื่อเทส<input id="ctName" maxlength="60" placeholder="เช่น Procalcitonin" style="width:220px;text-align:left"></label>
+    <label>หน่วย<input id="ctUnit" maxlength="20" placeholder="เช่น ng/mL" style="width:110px;text-align:left"></label>
+    <button class="btn" type="submit">สร้างเทส (${g}, ${g==="CBC"?3:2} level)</button><button class="btn" type="button" id="ctCancel">ยกเลิก</button>
+    <span class="note" style="flex:1 1 100%">เทสกำหนดเองไม่มีเกณฑ์ CLIA/Ricos ในระบบ — ใส่ <b>Custom TEa %</b> และที่มาในหน้า <b>Key-in Sigma</b><br><span class="warn" id="ctErr" role="alert"></span></span></form>`:""}
+    ${mine.length?`<div class="bar ctlist"><span class="note">เทสกำหนดเอง (${g}):</span>${mine.map(c=>`<span class="ctchip">${esc(c.test)}${c.unit?` <small>(${esc(c.unit)})</small>`:""}<button class="del" data-ctdel="${esc(c.test)}" title="ลบเทสนี้" aria-label="ลบเทส ${esc(c.test)}">✕</button></span>`).join("")}</div>`:""}</div>`;
+}
+function customNameError(name){
+  if(!name)return"กรุณาพิมพ์ชื่อเทส";
+  if(name.includes("|"))return"ชื่อเทสห้ามมีเครื่องหมาย |";
+  if(PRESETS.some(p=>p.test.trim().toLowerCase()===name.toLowerCase()))return"มีเทสชื่อนี้ในรายการแล้ว — เลือกจากช่อง Test ได้เลย";
+  return"";
+}
+function bindCustom(g,kind){
+  $("addCustom").onclick=()=>{customOpen=!customOpen;pageKeyin(kind);if(customOpen)$("ctName").focus()};
+  const f=$("customForm");
+  if(f){
+    $("ctCancel").onclick=()=>{customOpen=false;pageKeyin(kind)};
+    f.onsubmit=e=>{e.preventDefault();
+      const name=$("ctName").value.trim().replace(/\s+/g," "),unit=$("ctUnit").value.trim(),err=customNameError(name);
+      if(err){$("ctErr").textContent=err;return}
+      state.customTests.push({group:g,test:name,unit});syncCustom();
+      for(let k=1;k<=(g==="CBC"?3:2);k++)state.rows[g].push(newRow(g,name,"L"+k));
+      customOpen=false;save();pageKeyin(kind);setStatus(`สร้างเทส “${name}” แล้ว — แถวใหม่อยู่ท้ายตาราง`);
+      const tr=$("view").querySelectorAll("tr[data-i]");if(tr.length)tr[tr.length-1].scrollIntoView({block:"center"});
+    };
+  }
+  $("view").querySelectorAll("[data-ctdel]").forEach(b=>b.onclick=()=>{
+    const name=b.dataset.ctdel,n=state.rows[g].filter(x=>x.test===name).length;
+    if(!confirm(`ลบเทส “${name}” ?\nข้อมูล ${n} แถวและผล EQA ของเทสนี้จะถูกลบด้วย`))return;
+    GROUPS.forEach(x=>{state.rows[x]=state.rows[x].filter(v=>v.test!==name);delete state.eqa[x+"|"+name];delete state.meta[x+"|"+name]});
+    state.customTests=state.customTests.filter(c=>c.test!==name);syncCustom();save();pageKeyin(kind);
+  });
+}
 function keyinOut(tr,kind){
   const r=state.rows[state.group][+tr.dataset.i],c=calc(r),p=byName(r.test),q=s=>tr.querySelector(`[data-o="${s}"]`),set=(k,v)=>{const e=q(k);if(e)e.textContent=v};
   set("cv",c?f2(c.cv):"");{const e=q("cv");if(e)e.title=c?"CV จาก: "+c.cvSrc:""}set("mb",c?f2(c.meanBias):"");{const e=q("mb");if(e)e.title=c?"Bias จาก: "+c.biasSrc+" · เฉลี่ยมีเครื่องหมาย "+f2(c.meanSigned)+"% · เฉลี่ย |bias| "+f2(c.meanAbs)+"%":""}
   if(kind==="unc"){set("rms",c?f2(c.rms):"");set("uc",c?f2(c.uc):"");set("U",c?f2(c.U):"");set("res",c?fmtU(c.mean,c.Uabs,c.unit):"")}
   else{
-    set("clia",p.clia_pct||p.clia_abs?p.clia_text:"— (ไม่มีใน CLIA)");set("ric",p.ric.TE);{const w=teaWarn(r,p,c);q("tea").innerHTML=(c?f2(c.tea):"")+(w.length?`<br><small class="warn">⚠ ${w.join(" · ")}</small>`:"")}set("sg",c&&c.sigma!=null?f2(c.sigma):"");
+    set("clia",p.custom?"— (เทสกำหนดเอง)":p.clia_pct||p.clia_abs?p.clia_text:"— (ไม่มีใน CLIA)");set("ric",p.custom?"—":p.ric.TE);{const w=teaWarn(r,p,c);q("tea").innerHTML=(c?f2(c.tea):"")+(w.length?`<br><small class="warn">⚠ ${w.join(" · ")}</small>`:"")}set("sg",c&&c.sigma!=null?f2(c.sigma):"");
     q("cl").innerHTML=c?chip(c.sigma):"";
     const cu=r.src!==SRC.CUSTOM;tr.querySelector('[data-f="custom"]').disabled=cu;tr.querySelector('[data-f="csrc"]').disabled=cu;
   }
@@ -1096,7 +1180,7 @@ function pageGuide(){
      `ไปที่หน้า <b>Key-in</b> (Uncertainty หรือ Sigma) กรอกกรอบด้านบน: โรงพยาบาล, Lab, ชื่อ EQA/PT, ชื่อ Analyzer และ S/N ของเครื่อง <u>แยกตามกลุ่ม</u> (Biochemistry / CBC ใช้เครื่องและ EQA คนละชุด — เลือกกลุ่มด้วยปุ่มสลับด้านบนตาราง) ข้อมูลนี้จะแสดงที่หัวรายงานทุกหน้า<br>กรอบเดียวกันมี <b>ชื่อชุดข้อมูล</b> (เช่น “BC-6200 unit 1” — ใช้ตั้งชื่อไฟล์ตอน Export และชื่อไฟล์ PDF ช่อง “ชื่อชุดข้อมูล / ชื่อไฟล์” ที่แถบเครื่องมือด้านบนก็คือช่องเดียวกัน), <b>ช่วงเวลาที่ประเมิน</b>, <b>ผู้จัดทำ / ผู้ตรวจสอบ-อนุมัติ</b> และ <b>ข้อมูล IQC</b> (ชื่อ material, Lot, วันหมดอายุของแต่ละ level) ซึ่งจะแสดงที่หัวและท้ายรายงาน
       <div class="g-act">${go("Key-in Uncertainty","ไปหน้า Key-in")}</div>`],
     ["Key-in ข้อมูล IQC ต่อ level",
-     `แต่ละเทสมี QC เริ่มต้น <b>Biochemistry 2 level</b> และ <b>CBC 3 level</b> (1 แถว = 1 level) กรอก <b>Mean</b> และ <b>SD</b> ของ IQC สะสมระยะยาว ระบบคำนวณ CV% ให้ทันที — หรือกรอก <b>%CV รายเดือน</b> (คั่นด้วย comma เช่น <code>2.1, 1.8, 2.4</code>) แทน SD ได้ (ถ้ากรอก ระบบใช้ %CV รายเดือนก่อน; ไม่มี Mean ก็ได้ถ้าเกณฑ์ TEa เป็น % แต่ U (abs) และเกณฑ์หน่วยสัมบูรณ์ต้องมี Mean) · ต้องการเพิ่ม level กด <b>+L</b> · เพิ่มเทสใหม่กด <b>+ เพิ่มแถว</b> · ลบแถวกด ✕
+     `แต่ละเทสมี QC เริ่มต้น <b>Biochemistry 2 level</b> และ <b>CBC 3 level</b> (1 แถว = 1 level) · เทสที่ไม่มีในรายการ กด <b>+ เทสใหม่ (กำหนดเอง)</b> ตั้งชื่อและหน่วยเอง แล้วใส่ <b>Custom TEa %</b> พร้อมที่มาในหน้า Key-in Sigma · กรอก <b>Mean</b> และ <b>SD</b> ของ IQC สะสมระยะยาว ระบบคำนวณ CV% ให้ทันที — หรือกรอก <b>%CV รายเดือน</b> (คั่นด้วย comma เช่น <code>2.1, 1.8, 2.4</code>) แทน SD ได้ (ถ้ากรอก ระบบใช้ %CV รายเดือนก่อน; ไม่มี Mean ก็ได้ถ้าเกณฑ์ TEa เป็น % แต่ U (abs) และเกณฑ์หน่วยสัมบูรณ์ต้องมี Mean) · ต้องการเพิ่ม level กด <b>+L</b> · เพิ่มเทสใหม่กด <b>+ เพิ่มแถว</b> · ลบแถวกด ✕
       <br><span class="note">ทางลัด: กรอกใน Excel ก็ได้ — กด <b>⬇ Template (Excel/CSV)</b> ที่แถบเครื่องมือด้านบน กรอกแล้วกด <b>⬆ Import CSV / Excel</b> ติ๊ก “เพิ่มต่อท้าย” ถ้าไม่ต้องการแทนที่ข้อมูลเดิม</span>`],
     ["กรอกผล EQA รายเทสรายรอบ (แท็บ Key-in EQA)",
      `แต่ละเทสกรอก <b>Lab result</b> และ <b>Group mean</b> (+ <b>Group SD</b> ถ้ามี) ของ EQA/PT แต่ละรอบ ระบบคำนวณ <b>%Bias = (Lab − Group mean)/Group mean × 100</b> และ <b>SDI</b> ให้เอง · ใช้กับทุก level ของเทสนั้น · ใส่ <b>Methodology</b> และ <b>ชื่อโปรแกรม EQA ของเทสนั้น</b> (ถ้าต่างจากของกลุ่ม) ได้ในกรอบเดียวกัน · ถ้าไม่มีผลรายรอบ กรอก bias เป็นรายการ (comma) ในหน้า Key-in แทนได้
@@ -1198,7 +1282,7 @@ function pageGuide(){
 
 /* ---------- reference / method ---------- */
 function pageRef(){
-  const r=PRESETS.map(p=>`<tr><td>${p.group}</td><td class="l">${esc(p.test)}</td><td>${esc(p.unit)}</td><td class="l">${esc(p.clia_text)}</td>
+  const r=basePresets().map(p=>`<tr><td>${p.group}</td><td class="l">${esc(p.test)}</td><td>${esc(p.unit)}</td><td class="l">${esc(p.clia_text)}</td>
   <td>${p.ric.CVI}</td><td>${p.ric.CVg}</td><td>${p.ric.I}</td><td>${p.ric.B}</td><td><b>${p.ric.TE}</b></td></tr>`).join("");
   $("view").innerHTML=`<div class="doc" style="margin-bottom:12px"><b>แหล่งอ้างอิง TEa (Westgard QC)</b><ul>
   <li><a href="https://www.westgard.com/clia-and-quality-regulation-requirements/quality-requirements/2024-clia-requirements.html" target="_blank" rel="noopener">CLIA 2025 Acceptance Limits for Proficiency Testing</a> — final rule มีผล 1 ม.ค. 2025 (TV = target value)<br><span class="url">https://www.westgard.com/clia-and-quality-regulation-requirements/quality-requirements/2024-clia-requirements.html</span></li>
@@ -1399,7 +1483,7 @@ function pageReport(opts){
       const onlyChart=!hasTable&&PARTS.chart;
       const params=hasTable?`<div class="wrap"><table class="ptable"><tr><th class="l">Parameter</th>${a.map(lv).join("")}</tr>${blocks.join("")}</table></div>`:"";
       const pts=a.filter(v=>v.c.tea>0).map(v=>({label:test+" "+v.r.level,short:v.r.level,x:v.c.cv/v.c.tea*100,y:Math.abs(v.c.meanBias)/v.c.tea*100,sg:v.c.sigma,cc:cls(v.c.sigma)[1],name:cls(v.c.sigma)[0]}));
-      const crit=`CLIA 2025: ${p.clia_pct||p.clia_abs?esc(p.clia_text):"ไม่มีเกณฑ์"} · Ricos desirable TE: ${p.ric.TE}%`;
+      const crit=p.custom?"เทสกำหนดเอง — ใช้ Custom TEa ตามที่ห้องปฏิบัติการระบุ":`CLIA 2025: ${p.clia_pct||p.clia_abs?esc(p.clia_text):"ไม่มีเกณฑ์"} · Ricos desirable TE: ${p.ric.TE}%`;
       const cardList=[];
       if(PARTS.sigma){cardList.push(["Sigma ("+decName()+")",`${f2(w.c.sigma)}<br><small>${esc(w.r.level)}</small>`]);cardList.push(["Class",chip(w.c.sigma)||"-"])}
       if(PARTS.qgi)cardList.push(["QGI — Quality Goal Index (ตาม "+decName()+")",f2(w.c.qgi,2)]);
@@ -1492,7 +1576,7 @@ function buildXlsx(){
     sum.push([g,tst,a.length,rnd(mn.c.sigma),mn.r.level,rnd(av.c.sigma),decName(),rnd(d.c.sigma),cls(d.c.sigma)[0],cls(d.c.sigma,tst)[2]]);
   }));
   return IO.makeXlsx([{name:"Info",header:false,rows:[...infoKV(i,state.opts),["Generated",new Date().toISOString()]]},
-    {name:"Data",rows:data},{name:"EQA",rows:eqaSheetRows()},{name:"Uncertainty",rows:unc},{name:"Sigma",rows:sig},{name:"QGI",rows:qg},{name:"Summary",rows:sum}]);
+    {name:"Data",rows:data},{name:"EQA",rows:eqaSheetRows()},{name:"Uncertainty",rows:unc},{name:"Sigma",rows:sig},{name:"QGI",rows:qg},{name:"Summary",rows:sum},...customSheet()]);
 }
 function exportXlsx(){
   download(new Blob([buildXlsx()],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}),`${fileBase()}_${stamp()}.xlsx`);
@@ -1509,6 +1593,9 @@ async function doImport(file){
     if(!res.count&&!eqaKeys.length){setStatus("ไม่พบข้อมูลที่นำเข้าได้ — ไฟล์ต้องมีคอลัมน์ Test + (Mean และ SD หรือ CV monthly list) หรือชีต EQA (Test, Lab result, Group mean)"+(res.skipped.length?` (ไม่รู้จัก: ${res.skipped.slice(0,5).join(", ")})`:""));return}
     const append=$("appendChk").checked,touched=GROUPS.filter(g=>res.rows[g].length);
     if(!append&&touched.some(g=>state.rows[g].length)&&!confirm(`แทนที่ข้อมูลเดิมของ ${touched.join(" และ ")} ด้วยข้อมูลที่นำเข้า ${res.count} แถว?\n(ยกเลิกแล้วติ๊ก “เพิ่มต่อท้าย” หากต้องการเก็บข้อมูลเดิม)`))return;
+    const used=new Set([...GROUPS.flatMap(g=>res.rows[g].map(x=>x.test)),...eqaKeys.map(k=>k.slice(k.indexOf("|")+1))]);
+    const added=res.customTests.filter(c=>used.has(c.test)&&!byName(c.test));
+    state.customTests.push(...added);syncCustom();
     touched.forEach(g=>{
       state.rows[g]=append?state.rows[g].concat(res.rows[g]):res.rows[g];
       if(!append)Object.keys(state.eqa).filter(k=>k.startsWith(g+"|")).forEach(k=>delete state.eqa[k]);
@@ -1523,7 +1610,7 @@ async function doImport(file){
     const d=$("dsName");if(d)d.value=I.dataset||"";
     if(touched.length&&!touched.includes(state.group))state.group=touched[0];
     save();show();
-    setStatus(`นำเข้า ${res.count} แถว${eqaN?` · ผล EQA ${eqaN} รอบ`:""} (${res.used.join(", ")})`+(res.skipped.length?` · ข้ามเทสที่ไม่รู้จัก: ${res.skipped.slice(0,6).join(", ")}`:"")+(res.empty?` · ข้าม ${res.empty} แถวที่ไม่มีข้อมูล`:""));
+    setStatus(`นำเข้า ${res.count} แถว${eqaN?` · ผล EQA ${eqaN} รอบ`:""} (${res.used.join(", ")})`+(added.length?` · เพิ่มเทสกำหนดเอง: ${added.map(c=>c.test).join(", ")}`:"")+(res.skipped.length?` · ข้ามเทสที่ไม่รู้จัก: ${res.skipped.slice(0,6).join(", ")}`:"")+(res.empty?` · ข้าม ${res.empty} แถวที่ไม่มีข้อมูล`:""));
   }catch(e){setStatus("นำเข้าไม่สำเร็จ: "+e.message)}
 }
 function svgData(svg){
@@ -1619,7 +1706,6 @@ const TPL_HEAD=["Group","Test","Level","Mean","SD","CV monthly list","EQA bias l
 const CSV_MAP={"CV monthly list":"CV_monthly_list","EQA bias list":"EQA_bias_list","TEa source":"TEa_source","Custom TEa %":"Custom_TEa%","Custom TEa source":"Custom_TEa_source","EQA (this test)":"EQA_this_test"};
 const EQA_HEAD=["Group","Test","Trial","Lab result","Group mean","Group SD","%Bias","SDI"];
 const eqaFormulas=n=>[{f:`IF(AND(ISNUMBER(D${n}),ISNUMBER(E${n}),E${n}<>0),(D${n}-E${n})/E${n}*100,"")`},{f:`IF(AND(ISNUMBER(D${n}),ISNUMBER(E${n}),ISNUMBER(F${n}),F${n}>0),(D${n}-E${n})/F${n},"")`}];
-const srcOfPreset=p=>(p.clia_pct||p.clia_abs)?SRC.CLIA:SRC.RICOS;
 function templateRows(){
   const rows=[];
   GROUPS.forEach(g=>PRESETS.filter(p=>p.group===g).forEach(p=>{
@@ -1630,7 +1716,7 @@ function templateRows(){
 function guideRows(){
   return[["Sheet / Column","คำอธิบาย"],
     ["Info","ข้อมูลทั่วไป: ชื่อชุดข้อมูล (ใช้ตั้งชื่อไฟล์), ช่วงเวลาประเมิน, รพ., Lab, ผู้จัดทำ/อนุมัติ, EQA/Analyzer/S/N/IQC ของแต่ละกลุ่ม และวิธีคำนวณ (Bias method / CV method / Decision basis) และชุดกฎ QC (QC rule set) — กรอกในคอลัมน์ B · ค่าที่ใช้ได้: Bias method = abs | signed · CV method = avg | pooled · Decision basis = min | avg · QC rule set = wg (Westgard Sigma Rules) | old (ตารางเดิม)"],
-    ["Data › Group","Biochemistry หรือ CBC (เว้นว่างได้ ระบบดูจากชื่อ Test)"],["Data › Test","ชื่อเทส เลือกจาก dropdown (ดูชีต Test list)"],
+    ["Data › Group","Biochemistry หรือ CBC (เว้นว่างได้ ระบบดูจากชื่อ Test)"],["Data › Test","ชื่อเทส เลือกจาก dropdown (ดูชีต Test list) · เทสกำหนดเอง: สร้างในเว็บด้วยปุ่ม + เทสใหม่ (กำหนดเอง) ก่อนดาวน์โหลด template ระบบจะใส่ชื่อไว้ใน dropdown ให้ (TEa source = Custom พร้อม TEa %)"],
     ["Data › Level","ชื่อ level ของ QC เช่น L1, L2, L3 — เพิ่ม level ได้โดยคัดลอกแถวแล้วเปลี่ยน Level"],
     ["Data › Mean","ค่าเฉลี่ย IQC ของ level (ถ้าไม่ทราบและมี CV monthly list เว้นว่างได้ — แต่เกณฑ์ TEa หน่วยสัมบูรณ์และ U (abs) ต้องมี Mean)"],
     ["Data › SD","SD ของ IQC (ไม่ต้องกรอกถ้ากรอก CV monthly list)"],
@@ -1646,14 +1732,16 @@ function guideRows(){
 }
 function dvFor(testCount){return[{sqref:"B2:B600",list:`'Test list'!$B$2:$B$${testCount+1}`},{sqref:"K2:K600",list:`"${Object.values(SRC).join(",")}"`},{sqref:"A2:A600",list:'"Biochemistry,CBC"'}]}
 function infoSheet(I,o){return infoKV(I,o).map(r=>[r[0],r[1],r[2]||""])}
+function customSheet(){return state.customTests.length?[{name:"Custom tests",rows:[["Group","Test","Unit"],...state.customTests.map(c=>[c.group,c.test,c.unit])]}]:[]}
 function buildTemplate(){
-  const tests=PRESETS.map(p=>[p.group,p.test,p.unit,p.clia_text,p.ric.TE]),eqaRows=[];
+  const tests=PRESETS.map(p=>[p.group,p.test,p.unit,p.clia_text,p.custom?"":p.ric.TE]),eqaRows=[];
   GROUPS.forEach(g=>PRESETS.filter(p=>p.group===g).forEach(p=>{for(let k=0;k<6;k++){const n=eqaRows.length+2;eqaRows.push([g,p.test,"","","","",...eqaFormulas(n)])}}));
   return IO.makeXlsx([
     {name:"Info",header:false,rows:infoSheet(blankInfo(),{biasMethod:"abs",cvMethod:"avg",decide:"min",rules:"wg"})},
     {name:"Data",rows:[TPL_HEAD,...templateRows()],dv:dvFor(tests.length)},
     {name:"EQA",rows:[EQA_HEAD,...eqaRows],dv:[{sqref:"B2:B900",list:`'Test list'!$B$2:$B$${tests.length+1}`},{sqref:"A2:A900",list:'"Biochemistry,CBC"'}]},
     {name:"คำแนะนำ",rows:guideRows()},
+    ...customSheet(),
     {name:"Test list",rows:[["Group","Test","Unit","CLIA 2025 criterion","Ricos TE %"],...tests]}]);
 }
 function downloadTemplate(kind){
@@ -1676,8 +1764,8 @@ function downloadSample(kind){
     const head=["Hospital","Lab","EQA","Analyzer","S/N","Dataset","Period",...TPL_HEAD.map(h=>CSV_MAP[h]||h)];
     download(new Blob([IO.toCsv([head,...rows.map(r=>[I.hospital,I.lab,I.eqa[r[0]],I.analyzer[r[0]],I.sn[r[0]],I.dataset,I.period,...r])])],{type:"text/csv;charset=utf-8"}),"sample_data_mu_sigma.csv");
   }else{
-    const tests=PRESETS.map(p=>[p.group,p.test,p.unit,p.clia_text,p.ric.TE]),eqaRows=[];
-    PRESETS.forEach(p=>exampleTrials(p).forEach(x=>{const n=eqaRows.length+2;eqaRows.push([p.group,p.test,x.t,asNum(x.lab),asNum(x.gm),asNum(x.gsd),...eqaFormulas(n)])}));
+    const tests=basePresets().map(p=>[p.group,p.test,p.unit,p.clia_text,p.ric.TE]),eqaRows=[];
+    basePresets().forEach(p=>exampleTrials(p).forEach(x=>{const n=eqaRows.length+2;eqaRows.push([p.group,p.test,x.t,asNum(x.lab),asNum(x.gm),asNum(x.gsd),...eqaFormulas(n)])}));
     const bytes=IO.makeXlsx([
       {name:"Info",header:false,rows:infoSheet(I,{biasMethod:"abs",cvMethod:"avg",decide:"min",rules:"wg"})},
       {name:"Data",rows:[TPL_HEAD,...rows],dv:dvFor(tests.length)},
