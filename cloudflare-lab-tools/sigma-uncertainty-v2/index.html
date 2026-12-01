@@ -135,6 +135,76 @@ body.portrait .pg-h3{font-size:12px}body.portrait .op-guide,body.portrait .abbr{
 .tpg .cards{margin-bottom:4px}.tpg .card{padding:2px 8px}.tpg .card b{font-size:14px}.tpg .card b br{display:none}.tpg .card small{display:inline;margin-left:4px;font-size:9px}.tpg .card span{font-size:9px}
 .tpg .ptable td,.tpg .ptable th{line-height:1.15}.tpg .ptable small{font-size:7.5px;line-height:1.1}.tpg .ptable td,.tpg .ptable th{padding:0 7px;font-size:9px}.tpg .ptable tr.psec td{padding:0 7px;font-size:8px}
 .tpg .abbr{font-size:7.5px;line-height:1.25;padding:2px 6px;margin-top:3px}.tpg .abbr-list{display:flex;gap:8px;align-items:flex-start}.tpg .abbr-list>b{flex:0 0 auto;white-space:nowrap}.tpg .abbr-list ul{flex:1;columns:3;column-gap:12px;margin:0}.tpg .abbr-list li{margin:0 0 1px;break-inside:avoid}.tpg .pg-foot{font-size:8px;margin-top:4px;padding-top:3px}.tpg .op-guide{font-size:9.5px;margin-top:6px}}
+
+/* P0: key-in / wide tables keep Test, Level and row actions in view */
+.wrap.stick th:nth-child(1),.wrap.stick td:nth-child(1){position:sticky;left:0;z-index:2}
+.wrap.stick th:nth-child(2),.wrap.stick td:nth-child(2){position:sticky;left:var(--c1w,160px);z-index:2;box-shadow:2px 0 0 var(--line)}
+.wrap.stick.acts th:last-child,.wrap.stick.acts td:last-child{position:sticky;right:0;z-index:2;box-shadow:-2px 0 0 var(--line);text-align:center}
+.wrap.stick th:nth-child(1),.wrap.stick th:nth-child(2),.wrap.stick.acts th:last-child{z-index:3}
+.wrap.stick td{background-clip:padding-box}
+.wrap.stick tr td:nth-child(1),.wrap.stick tr td:nth-child(2),.wrap.stick tr td:last-child{background-color:var(--card)}
+.wrap.stick tr.g0 td{background:color-mix(in srgb,var(--t0) 11%,var(--card))}.wrap.stick tr.g1 td{background:color-mix(in srgb,var(--t1) 13%,var(--card))}.wrap.stick tr.g2 td{background:color-mix(in srgb,var(--t2) 12%,var(--card))}
+.wrap.keyin{max-height:calc(100vh - 24px)}
+.wrap.keyin th{white-space:normal;min-width:44px;line-height:1.25;vertical-align:bottom}
+.wrap.keyin th,.wrap.keyin td{padding:3px 4px}
+.wrap.keyin .adv-hidden{display:none}
+.wrap.keyin td select[data-f="test"]{max-width:150px}
+.wrap.keyin.compact td input{width:60px}.wrap.keyin.compact td input.wl{width:42px}.wrap.keyin.compact td input.w2{width:118px!important}
+.wrap.keyin td.srccell{white-space:normal;min-width:176px;width:250px;max-width:250px}.wrap.keyin.compact td select[data-f="test"]{max-width:162px}.wrap.keyin.compact td.srccell select{max-width:170px}.wrap.keyin .cls{padding:1px 5px;font-size:12px}
+.wrap.keyin td.srccell .srcrow{flex-wrap:wrap}.wrap.keyin td .cline{flex-wrap:wrap}.wrap.keyin td .cline input.cpct{width:54px}.wrap.keyin td .cline input.csrcin{width:228px}.wrap.keyin td .cnoteline input{width:170px}
+.wrap.keyin td[data-o="tea"]{white-space:normal;max-width:104px}.wrap.keyin td[data-o="res"],.wrap.keyin td[data-o="clia"]{white-space:normal;min-width:110px}
+.eqalink{font:inherit;font-size:12px;max-width:100%;border:1px dashed var(--pri);background:transparent;color:var(--pri);border-radius:6px;padding:3px 6px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:inline-block;width:150px;text-align:left}
+.teabadge{display:block;margin-top:3px;font:inherit;font-size:11px;border:1px solid var(--warn);color:var(--warn);background:transparent;border-radius:999px;padding:0 8px;cursor:pointer;white-space:nowrap}
+/* P0: per-test cards on screen (print rules are unchanged) */
+@media screen{.tpg-grid>div{min-width:0}.tpg-grid .ptable{width:100%;min-width:0}.tpg-grid .ptable th,.tpg-grid .ptable td{white-space:normal;overflow-wrap:anywhere;padding:4px 5px}.tpg-grid .ptable th:first-child,.tpg-grid .ptable td:first-child{width:34%}.tpg-grid .cls{white-space:normal}.tpg .pg-meta{min-width:0}}
+/* P1: compact header area */
+.labbox,.helpbox{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 12px;margin:0 0 8px}
+.labbox>summary,.helpbox>summary,.settings details>summary{cursor:pointer;color:var(--pri);font-size:13px}
+.labbox .infoform{border:0;padding:8px 0 4px;margin:0}
+.helpbox p{margin:6px 0}.settings{margin-bottom:8px}.settings details{flex:0 0 auto}.settings details[open]{flex:1 1 100%}
+.menu{position:relative}.menu>summary{list-style:none}.menu>summary::-webkit-details-marker{display:none}
+.menu .pop{position:absolute;top:calc(100% + 4px);left:0;z-index:30;display:flex;flex-direction:column;gap:6px;min-width:290px;background:var(--card);border:1px solid var(--pri);border-radius:10px;padding:10px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.menu .pop .btn{text-align:left}.menu .pop .mh{font-size:11px;color:var(--mut);font-weight:700;margin-top:2px}
+.findbar input,.findbar select,.erasel select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px}.findbar input{min-width:220px}
+/* P2: validation, excluded rows, undo */
+td input[aria-invalid="true"],.eqa-test td input[aria-invalid="true"]{border:2px solid var(--bad)!important;background:color-mix(in srgb,var(--bad) 10%,var(--card))!important}
+.verr{display:block;color:var(--bad);font-size:11px;line-height:1.3;white-space:normal;max-width:150px;text-align:left}
+.excl{border:1px solid var(--warn);border-left-width:6px;border-radius:10px;padding:8px 12px;margin:0 0 10px;background:color-mix(in srgb,var(--warn) 9%,var(--card));font-size:13px}
+.excl summary{cursor:pointer}.excl ul{margin:6px 0 0;padding-left:20px}.excl button{font:inherit;font-size:12px;border:0;background:none;color:var(--pri);text-decoration:underline;cursor:pointer;padding:0}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:50;display:flex;gap:14px;align-items:center;background:var(--ink);color:var(--bg);border-radius:10px;padding:10px 16px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+#toast[hidden]{display:none}#toast button{font:inherit;font-weight:700;border:1px solid currentColor;background:transparent;color:inherit;border-radius:6px;padding:2px 12px;cursor:pointer}
+.flash td{outline:2px solid var(--warn);outline-offset:-2px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* narrow screens: long tables, formulas and links scroll or wrap inside their own box */
+@media(max-width:700px){#view{min-width:0}.doc,.g-step{max-width:100%;overflow-x:auto}.g-body{min-width:0;overflow-x:auto}.doc table,.gt{display:block;max-width:100%;overflow-x:auto}.doc code,.doc a,.g-body code{white-space:normal;overflow-wrap:anywhere}}
+/* narrow screens: only the Test column stays fixed, so the inputs keep room */
+@media(max-width:700px){.wrap.stick th:nth-child(2),.wrap.stick td:nth-child(2),.wrap.stick.acts th:last-child,.wrap.stick.acts td:last-child{position:static;box-shadow:none}.wrap.stick th:nth-child(2){position:sticky;left:auto;z-index:1}.wrap.stick th:nth-child(1){z-index:4}.wrap.keyin.compact td select[data-f="test"]{max-width:112px}.menu .pop{min-width:240px;max-width:86vw}.dsname{min-width:0;width:100%}.findbar input{min-width:0;width:100%}.findbar select{max-width:100%}}
+@media print{#toast,.findbar,.excl,.erasel{display:none!important}}
+.wrap.keyin td input.tname,.wrap.keyin.compact td input.tname{width:158px;text-align:left}.wrap.keyin td input.tunit,.wrap.keyin.compact td input.tunit{display:block;margin-top:3px;width:90px;text-align:left;font-size:12px}@media(max-width:700px){.wrap.keyin td input.tname,.wrap.keyin.compact td input.tname{width:112px}}
+.tcell{display:flex;align-items:center;gap:4px;width:162px}
+.wrap.keyin td .tcell input.tname,.wrap.keyin.compact td .tcell input.tname{flex:1 1 auto;width:100%;min-width:0}
+.wrap.keyin td .tcell input.tunit,.wrap.keyin.compact td .tcell input.tunit{display:block;flex:0 0 50px;width:50px;margin:0;padding:3px 4px}
+.tcell .teabadge{display:inline-block;flex:0 0 auto;margin:0;padding:0 4px;font-size:10px}
+.wrap.keyin td.srccell,.wrap.keyin.compact td.srccell{max-width:none;width:auto;white-space:nowrap}
+.wrap.keyin td.srccell .srcrow,.wrap.keyin td .cline{flex-wrap:nowrap;gap:4px}
+.wrap.keyin.compact td.srccell select{width:auto;max-width:170px}
+.wrap.keyin.compact td.srccell .cline label{gap:2px}
+.wrap.keyin.compact td .cline input.cpct{width:40px;padding:3px 4px}
+.wrap.keyin.compact td .cline input.csrcin{width:92px}
+.wrap.keyin.compact td input.w2{width:96px!important}.wrap.keyin.compact .eqalink{width:118px}
+.wrap.keyin.compact th,.wrap.keyin.compact td{padding:3px 3px}
+@media(max-width:1360px){.wrap.keyin.compact td input{width:52px}.wrap.keyin.compact td input.wl{width:34px}.wrap.keyin.compact td input.w2{width:76px!important}.wrap.keyin.compact .eqalink{width:92px}.tcell{width:144px}.wrap.keyin.compact td .cline input.csrcin{width:70px}.wrap.keyin.compact td.srccell select{max-width:132px}.wrap.keyin .cls{font-size:11px;padding:1px 4px}}
+.wrap.keyin td .notebtn{padding:1px 5px;white-space:nowrap}
+.wrap.keyin .cauto:not(.wslhinfo){display:none}
+.wrap.keyin .cauto.wslhinfo{max-width:250px;white-space:normal}
+.warnico{color:var(--warn);font-weight:700;cursor:help}
+.wrap.keyin td[data-o="tea"]{white-space:nowrap;max-width:none}
+@media(max-width:700px){.tcell{width:auto}.wrap.keyin td .tcell input.tname,.wrap.keyin.compact td .tcell input.tname{width:96px;flex:0 0 96px}}
+.addhelp{font-size:13px}.addhelp>summary{cursor:pointer;color:var(--pri)}.addhelp[open]{flex:1 1 100%;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--pri);border-radius:10px;padding:8px 12px}.addhelp ul{margin:6px 0 0;padding-left:20px}
+.wrap.keyin td .tcell.custom{width:186px}.wrap.keyin td .tcell.custom input.tunit,.wrap.keyin.compact td .tcell.custom input.tunit{flex-basis:46px;width:46px}
+#keyinWrap .tcell.custom:has(.teabadge){width:222px}
+@media(max-width:1360px){.wrap.keyin td .tcell.custom{width:162px}#keyinWrap .tcell.custom:has(.teabadge){width:200px}}
+@media(max-width:700px){.wrap.keyin td .tcell.custom,#keyinWrap .tcell.custom:has(.teabadge){width:auto}}
 </style>
 </head>
 <body>
@@ -143,18 +213,25 @@ body.portrait .pg-h3{font-size:12px}body.portrait .op-guide,body.portrait .abbr{
 <main>
 <div class="tabs" id="tabs"></div>
 <div class="bar" id="tools">
-  <input id="dsName" class="dsname" placeholder="📁 ชื่อชุดข้อมูล / ชื่อไฟล์ เช่น BC-6200 unit 1" title="ใช้ตั้งชื่อไฟล์ตอน Export CSV / Excel / PDF และแสดงในรายงาน">
-  <button class="btn" id="btnImport">⬆ Import CSV / Excel</button><input type="file" id="fileIn" accept=".csv,.txt,.xlsx" hidden>
-  <label class="note"><input type="checkbox" id="appendChk"> เพิ่มต่อท้าย (ไม่แทนที่ข้อมูลเดิม)</label>
-  <button class="btn" id="btnTplX" title="ไฟล์ Excel เปล่าสำหรับกรอกข้อมูล แล้วกด Import กลับเข้ามา">⬇ Template (Excel)</button><button class="btn" id="btnTplC" title="ไฟล์ CSV เปล่าสำหรับกรอกข้อมูล แล้วกด Import กลับเข้ามา">⬇ Template (CSV)</button>
-  <button class="btn" id="btnSmpX" title="ไฟล์ Excel ที่กรอกข้อมูลตัวอย่างไว้แล้ว ใช้ทดลอง Import">⬇ ข้อมูลตัวอย่าง (Excel)</button><button class="btn" id="btnSmpC" title="ไฟล์ CSV ที่กรอกข้อมูลตัวอย่างไว้แล้ว ใช้ทดลอง Import">⬇ ข้อมูลตัวอย่าง (CSV)</button>
-  <button class="btn" id="btnCsv">⬇ Export CSV</button><button class="btn" id="btnXlsx">⬇ Export Excel (.xlsx)</button><button class="btn" id="btnPdf" title="โหมดเตรียมพิมพ์ PDF แบบ 1 เทส / หน้า">📄 Export mode (PDF)</button>
-  <span class="note" id="status"></span></div>
+  <input id="dsName" class="dsname" aria-label="ชื่อชุดข้อมูล / ชื่อไฟล์" placeholder="📁 ชื่อชุดข้อมูล / ชื่อไฟล์ เช่น BC-6200 unit 1" title="ใช้ตั้งชื่อไฟล์ตอน Export CSV / Excel / PDF และแสดงในรายงาน">
+  <details class="menu"><summary class="btn">⬆ นำเข้า / Template ▾</summary><div class="pop">
+    <span class="mh">นำเข้าข้อมูลของคุณ</span>
+    <button class="btn" id="btnImport">⬆ Import CSV / Excel</button><input type="file" id="fileIn" accept=".csv,.txt,.xlsx" hidden>
+    <label class="note"><input type="checkbox" id="appendChk"> เพิ่มต่อท้าย (ไม่แทนที่ข้อมูลเดิม)</label>
+    <span class="mh">ดาวน์โหลดไฟล์เปล่าสำหรับกรอก</span>
+    <button class="btn" id="btnTplX">⬇ Template (Excel)</button><button class="btn" id="btnTplC">⬇ Template (CSV)</button>
+    <span class="mh">ดาวน์โหลดไฟล์ตัวอย่าง (ไม่เปลี่ยนข้อมูลในตาราง)</span>
+    <button class="btn" id="btnSmpX">⬇ ไฟล์ตัวอย่าง (Excel)</button><button class="btn" id="btnSmpC">⬇ ไฟล์ตัวอย่าง (CSV)</button></div></details>
+  <details class="menu"><summary class="btn">⬇ Export ▾</summary><div class="pop"><button class="btn" id="btnCsv">⬇ Export CSV</button><button class="btn" id="btnXlsx">⬇ Export Excel (.xlsx)</button></div></details>
+  <button class="btn" id="btnPdf" title="โหมดเตรียมพิมพ์ PDF แบบ 1 เทส / หน้า">📄 Export mode (PDF)</button>
+  <span class="note" id="status" role="status" aria-live="polite"></span></div>
 <div id="infoBar"></div>
 <div id="groupBar"></div>
 <div id="view"></div>
 </main>
-<footer class="credit"><span class="dot"></span><div><div class="by">By <b>PANTONE LAB</b></div><small>Sigma - Uncertainty Calculator V. 2.5</small></div><span class="dot"></span></footer>
+<div id="toast" hidden role="status" aria-live="polite"><span id="toastMsg"></span><button type="button" id="toastUndo">↶ เลิกทำ</button></div>
+<div id="live" class="sr-only" aria-live="polite"></div>
+<footer class="credit"><span class="dot"></span><div><div class="by">By <b>PANTONE LAB</b></div><small>Sigma - Uncertainty Calculator V. 2.6</small></div><span class="dot"></span></footer>
 <script>
 /* io.js — dependency-free CSV / XLSX import & export helpers (inlined into index.html by build_web.py).
    Also loadable in Node for tests: const io = require("./io.js") */
@@ -205,7 +282,7 @@ function sheetXml(rows,header,dv){
     x+="</row>";
   });
   x+="</sheetData>";
-  if(dv&&dv.length)x+=`<dataValidations count="${dv.length}">`+dv.map(d=>`<dataValidation type="list" allowBlank="1" showErrorMessage="1" sqref="${d.sqref}"><formula1>${xe(d.list)}</formula1></dataValidation>`).join("")+"</dataValidations>";
+  if(dv&&dv.length)x+=`<dataValidations count="${dv.length}">`+dv.map(d=>`<dataValidation type="list" allowBlank="1" showErrorMessage="1"${d.soft?` errorStyle="warning" errorTitle="${xe("ชื่อเทสไม่อยู่ในรายการ")}" error="${xe(d.soft)}"`:""} sqref="${d.sqref}"><formula1>${xe(d.list)}</formula1></dataValidation>`).join("")+"</dataValidations>";
   return x+"</worksheet>";
 }
 function makeXlsx(sheets){
@@ -449,6 +526,7 @@ function importUserTemplate(res,tables,presets,SRC){
 function customPreset(group,test,unit){
   return{group,test,unit:unit||"",clia_pct:null,clia_abs:null,clia_text:"— (เทสกำหนดเอง)",ric:{CVI:null,CVg:null,I:0,B:null,TE:0},ex_levels:[],custom:true};
 }
+const impliesCustom=(src,pct)=>String(src??"").trim()===""&&parseFloat(pct)>0;
 const sameName=(a,b)=>String(a).trim().toLowerCase()===String(b).trim().toLowerCase();
 /* custom tests declared by a file: "Custom tests" sheet, or data rows with TEa source = Custom whose name is not a known test */
 function findCustomTests(tables,presets,SRC){
@@ -470,7 +548,7 @@ function findCustomTests(tables,presets,SRC){
       const r=rows[i]||[],g=k=>k in map?cellStr(r[map[k]]):"";
       const name=g("test").replace(/\s+/g," ");
       if(isList){add(g("group"),name,g("unit"));continue}
-      if(srcOf(g("src"),SRC)!==SRC.CUSTOM)continue;
+      if(srcOf(g("src"),SRC)!==SRC.CUSTOM&&!impliesCustom(g("src"),g("custom")))continue;
       const m=matchPreset(name,presets);   // keep common short names (e.g. HGB, ALP) mapped to the built-in test
       if(m&&(isAlias(name,m)||(!/[^\x00-\x7f]/.test(name)&&norm(m.test)===norm(name))))continue;
       add(g("group"),name,g("unit"));
@@ -530,7 +608,7 @@ function importTables(tables,presets,SRC){
       if(!bias&&map.bi.length)bias=map.bi.map(j=>cellStr(r[j])).filter(x=>x!==""&&isFinite(parseFloat(x))).join(", ");
       const row={test:p.test,level:cellStr(g("level"))||"L1",mean:cellStr(g("mean")),sd:cellStr(g("sd")),cvlist:cellStr(g("cvlist")),bias,
         uref:cellStr(g("uref"))||0,ucal:cellStr(g("ucal"))||0,k:cellStr(g("k"))||2,
-        src:p.custom?SRC.CUSTOM:srcOf(g("src"),SRC)||((p.clia_pct||p.clia_abs)?SRC.CLIA:SRC.RICOS),custom:cellStr(g("custom")),csrc:cellStr(g("csrc")),cnote:cellStr(g("cnote"))};
+        src:p.custom||impliesCustom(cellStr(g("src")),cellStr(g("custom")))?SRC.CUSTOM:srcOf(g("src"),SRC)||((p.clia_pct||p.clia_abs)?SRC.CLIA:SRC.RICOS),custom:cellStr(g("custom")),csrc:cellStr(g("csrc")),cnote:cellStr(g("cnote"))};
       res.rows[grp].push(row);n++;res.count++;
       const mk=grp+"|"+p.test,mt=res.meta[mk]=res.meta[mk]||{};
       if(cellStr(g("method"))&&!mt.method)mt.method=cellStr(g("method"));
@@ -589,6 +667,7 @@ if(!GROUPS.includes(state.group))state.group="Biochemistry";
 state.info=Object.assign({hospital:"",lab:""},state.info||{});state.info.eqa=Object.assign({Biochemistry:"",CBC:""},state.info.eqa||{});
 state.info.analyzer=Object.assign({Biochemistry:"",CBC:""},state.info.analyzer||{});state.info.sn=Object.assign({Biochemistry:"",CBC:""},state.info.sn||{});
 state.customTests=Array.isArray(state.customTests)?state.customTests.filter(c=>c&&c.test&&GROUPS.includes(c.group)):[];syncCustom();
+state.ui=Object.assign({compact:true,labOpen:false,helpOpen:false,calcHelp:false,era:"be"},state.ui||{});
 state.opts=Object.assign({biasMethod:"abs",cvMethod:"avg",decide:"min",rules:"wg"},state.opts||{});state.eqa=state.eqa||{};state.meta=state.meta||{};
 ["dataset","period","preparedBy","approvedBy"].forEach(k=>{if(typeof state.info[k]!=="string")state.info[k]=""});
 state.info.iqc=state.info.iqc||{};GROUPS.forEach(g=>{state.info.iqc[g]=Object.assign({name:"",lot:["","",""],exp:["","",""]},state.info.iqc[g]||{})});
@@ -795,7 +874,8 @@ function infoBar(){
   $("infoBar").innerHTML=(i.hospital||i.lab||i.eqa[g]||i.dataset||show)?`<div class="infobar">${i.dataset?part("ชุดข้อมูล",i.dataset):""}${i.period?part("ช่วงประเมิน",i.period):""}${part("รพ.",i.hospital)}${part("Lab",i.lab)}${show?part("EQA ("+g+")",i.eqa[g])+part("Analyzer",i.analyzer[g])+part("S/N",i.sn[g]):part("EQA Biochem",i.eqa.Biochemistry)+part("EQA CBC",i.eqa.CBC)}</div>`:"";
 }
 function show(){
-  renderTabs();infoBar();
+  pruneCustom();
+  renderTabs();infoBar();setTimeout(afterShow,0);
   ({"📖 คู่มือการใช้งาน":pageGuide,"Key-in Uncertainty":()=>pageKeyin("unc"),"Key-in EQA":pageEqa,"Uncertainty":pageUncertainty,"Key-in Sigma":()=>pageKeyin("sig"),"Sigma & OPSpecs":pageSigma,"QGI":pageQGI,"แผนผัง QC rule":pageQcTree,"Report":pageReport,"อ้างอิง TEa":pageRef,"วิธีคำนวณ & คำอธิบาย":pageMethod})[state.tab]();
   bindDl();
 }
@@ -817,25 +897,26 @@ const uncAbbrHtml=()=>abbrBox("ตัวย่อ (Uncertainty)",UNC_ABBR);
 
 /* ---------- 1) Key-in pages (Uncertainty / Sigma) ---------- */
 function infoForm(g){
-  return`<div class="infoform">
+  const filled=[state.info.hospital,state.info.lab,state.info.eqa[g],state.info.analyzer[g],state.info.sn[g],state.info.period,state.info.preparedBy,state.info.approvedBy].filter(Boolean).length;
+  return`<details class="labbox" id="labBox" ${state.ui.labOpen?"open":""}><summary><b>ข้อมูลห้องปฏิบัติการ / EQA / เครื่อง / ผู้จัดทำ</b> (กรอกแล้ว ${filled}/8) · กดเพื่อกรอกหรือแก้ไข</summary><div class="infoform">
     <label>โรงพยาบาล (รพ.)<input id="inHosp" value="${esc(state.info.hospital)}" placeholder="เช่น โรงพยาบาล..."></label>
     <label>Lab / ห้องปฏิบัติการ<input id="inLab" value="${esc(state.info.lab)}" placeholder="เช่น ห้องปฏิบัติการเคมีคลินิก"></label>
     <label>ชื่อ EQA/PT ที่ใช้ (${g})<input id="inEqa" value="${esc(state.info.eqa[g])}" placeholder="เช่น โปรแกรม EQA / ผู้จัด / รอบ"></label>
     <label>ชื่อ Analyzer (${g})<input id="inAn" value="${esc(state.info.analyzer[g])}" placeholder="เช่น ชื่อ / รุ่นเครื่อง"></label>
     <label>S/N เครื่อง (${g})<input id="inSn" value="${esc(state.info.sn[g])}" placeholder="Serial number"></label>
-    <label>ชื่อชุดข้อมูล (ใช้ตั้งชื่อไฟล์ตอน Export)<input id="inDs" value="${esc(state.info.dataset)}" placeholder="เช่น BC-6200 unit 1"></label>
     <label>ช่วงเวลาที่ประเมิน<input id="inPer" value="${esc(state.info.period)}" placeholder="เช่น ต.ค. 2568 – มี.ค. 2569"></label>
     <label>ผู้จัดทำ<input id="inPrep" value="${esc(state.info.preparedBy)}" placeholder="ชื่อ-สกุล"></label>
     <label>ผู้ตรวจสอบ / อนุมัติ<input id="inAppr" value="${esc(state.info.approvedBy)}" placeholder="ชื่อ-สกุล"></label>
     <details class="iqc-box"><summary>ข้อมูล IQC ของ ${g} (ชื่อ material, Lot, วันหมดอายุ ต่อ level)</summary>
       <div class="iqc-grid"><label>ชื่อ IQC material<input id="inIqcName" value="${esc(state.info.iqc[g].name)}" placeholder="เช่น ชื่อ / ผู้ผลิต"></label>
       ${Array.from({length:g==="CBC"?3:2},(_,k)=>`<div class="iqc-lv"><b>Level ${k+1}</b><input id="inLot${k}" value="${esc(state.info.iqc[g].lot[k])}" placeholder="Lot No."><input id="inExp${k}" value="${esc(state.info.iqc[g].exp[k])}" placeholder="Exp."></div>`).join("")}</div>
-      <p class="note">ถ้ามีหลาย Lot ในช่วงที่ประเมิน ให้คั่นด้วย comma</p></details></div>`;
+      <p class="note">ถ้ามีหลาย Lot ในช่วงที่ประเมิน ให้คั่นด้วย comma</p></details></div></details>`;
 }
 function bindInfoForm(g){
   const b=(id,fn)=>$(id).addEventListener("input",e=>{fn(e.target.value);save();infoBar()});
   b("inHosp",v=>state.info.hospital=v);b("inLab",v=>state.info.lab=v);b("inEqa",v=>state.info.eqa[g]=v);b("inAn",v=>state.info.analyzer[g]=v);b("inSn",v=>state.info.sn[g]=v);
-  b("inDs",v=>{state.info.dataset=v;const d=$("dsName");if(d)d.value=v});b("inPer",v=>state.info.period=v);b("inPrep",v=>state.info.preparedBy=v);b("inAppr",v=>state.info.approvedBy=v);
+  const lb=$("labBox");if(lb)lb.addEventListener("toggle",()=>{state.ui.labOpen=lb.open;save()});
+  b("inPer",v=>state.info.period=v);b("inPrep",v=>state.info.preparedBy=v);b("inAppr",v=>state.info.approvedBy=v);
   b("inIqcName",v=>state.info.iqc[g].name=v);for(let k=0;k<3;k++){if($("inLot"+k))b("inLot"+k,v=>state.info.iqc[g].lot[k]=v);if($("inExp"+k))b("inExp"+k,v=>state.info.iqc[g].exp[k]=v)}
 }
 function settingsBar(parts){
@@ -845,21 +926,23 @@ function settingsBar(parts){
     (parts.includes("cv")?sel("optCv","รวม %CV รายเดือนด้วย",[["avg","%CV เฉลี่ยรายเดือน"],["pooled","Pooled CV (RMS) — √(ΣCV²/n) เน้นเดือนที่ CV สูง"]],state.opts.cvMethod):"")+
     (parts.includes("rules")?sel("optRules","ชุดกฎ QC ที่แนะนำ",[["wg","Westgard Sigma Rules (อ้างอิง Westgard QC)"],["old","ตารางเดิมของ webapp"]],state.opts.rules):"")+
     (parts.includes("dec")?sel("optDec","สรุป Sigma / QC rule ตัดสินจาก",[["min","Min — level ที่แย่สุด"],["avg","Average — CV เฉลี่ยทุก level"]],state.opts.decide):"")+
+    `<details id="calcHelp" ${state.ui.calcHelp?"open":""}><summary>❓ คำอธิบายตัวเลือก</summary>`+
     (parts.includes("bias")?`<span class="note" style="flex:1 1 100%">${state.opts.biasMethod==="signed"
       ?"<b>|ค่าเฉลี่ยแบบมีเครื่องหมาย| (Signed)</b> = ค่าสัมบูรณ์ของค่าเฉลี่ย %bias ที่ยังมีเครื่องหมาย (บวกลบหักล้างกันได้) เช่น +2, −2, +2, −2 → <b>0</b> · สะท้อน bias เชิงระบบสุทธิ แต่อาจซ่อนความคลาดเคลื่อนรายรอบที่แกว่งบวกลบ จึงได้ Sigma สูงกว่าหรือเท่ากับแบบ Absolute"
       :"<b>เฉลี่ยของ |bias| (Absolute)</b> = ค่าเฉลี่ยของขนาด %bias แต่ละรอบ ไม่สนเครื่องหมาย (บวกลบไม่หักล้างกัน) เช่น +2, −2, +2, −2 → <b>2</b> · อนุรักษ์กว่า ได้ Sigma ต่ำกว่าหรือเท่ากับแบบ Signed และตรงกับวิธีใน template เดิมของแล็บ"} · Uncertainty ใช้ RMS bias ตามมาตรฐานเสมอ ไม่ขึ้นกับตัวเลือกนี้</span>`:"")+
     (parts.includes("cv")?`<span class="note" style="flex:1 1 100%">${state.opts.cvMethod==="pooled"
       ?"<b>Pooled CV (RMS)</b> = √(ΣCV² / n) — รวม %CV รายเดือนแบบกำลังสอง เดือนที่ CV สูงมีน้ำหนักมากกว่าค่าเฉลี่ยธรรมดา เหมาะเมื่อ CV แต่ละเดือนต่างกันมาก (ตัวอย่าง CV 2, 4, 6 → เฉลี่ย 4.00 แต่ pooled 4.32) จึงได้ Sigma ต่ำกว่า (เข้มงวดกว่า) เล็กน้อย"
-      :"<b>%CV เฉลี่ยรายเดือน</b> = ค่าเฉลี่ยเลขคณิตของ %CV แต่ละเดือน (วิธีเดียวกับ template เดิมของแล็บ) · ต้องการให้เดือนที่ CV สูงมีน้ำหนักมากขึ้น เลือก Pooled CV (RMS)"}</span>`:"")+`</div>`;
+      :"<b>%CV เฉลี่ยรายเดือน</b> = ค่าเฉลี่ยเลขคณิตของ %CV แต่ละเดือน (วิธีเดียวกับ template เดิมของแล็บ) · ต้องการให้เดือนที่ CV สูงมีน้ำหนักมากขึ้น เลือก Pooled CV (RMS)"}</span>`:"")+`</details></div>`;
 }
 function bindSettings(){
-  const b=(id,k)=>{const e=$(id);if(e)e.onchange=()=>{state.opts[k]=e.value;save();show()}};
+  const b=(id,k)=>{const e=$(id);if(e)e.onchange=()=>{state.opts[k]=e.value;save();show();announce("เปลี่ยนวิธีคำนวณแล้ว คำนวณใหม่ทั้งหมด")}};
+  const ch=$("calcHelp");if(ch)ch.addEventListener("toggle",()=>{state.ui.calcHelp=ch.open;save()});
   b("optBias","biasMethod");b("optCv","cvMethod");b("optDec","decide");b("optRules","rules");
 }
 function biasCell(r){
   const p=byName(r.test),bs=eqaBiasList(p.group,p.test);
   return bs.length
-    ?`<td><input class="w2" disabled title="คำนวณจากตาราง Key-in EQA (แก้ที่แท็บ Key-in EQA)" value="${esc("EQA "+bs.length+" รอบ: "+bs.map(x=>x.toFixed(2)).join(", "))}" style="width:200px"></td>`
+    ?`<td><button type="button" class="eqalink" data-goeqa="${esc(p.test)}" title="${esc("EQA "+bs.length+" รอบ: "+bs.map(x=>x.toFixed(2)).join(", "))} — กดเพื่อแก้ไขในหน้า Key-in EQA" aria-label="แก้ไขผล EQA ของ ${esc(p.test)} (${bs.length} รอบ)">✎ EQA ${bs.length} รอบ</button></td>`
     :`<td><input class="w2" data-f="bias" value="${esc(r.bias)}" placeholder="หรือกรอกที่แท็บ Key-in EQA" style="width:150px"></td>`;
 }
 function teaWarn(r,p,c){
@@ -870,7 +953,63 @@ function teaWarn(r,p,c){
   if(c&&!(c.tea>0)&&!w.length)w.push("ไม่มี TEa (เกณฑ์หน่วยสัมบูรณ์ต้องมี Mean)");
   return w;
 }
+const defaultLevels=g=>g==="CBC"?3:2;
+/* rows added together share a block id: choosing the test on its first row renames the others that have no data yet */
+function changeTest(rows,row,name){
+  const p=byName(name),lead=row.blk&&rows.find(x=>x.blk===row.blk)===row;
+  const hasData=x=>["mean","sd","cvlist","bias","custom","csrc","cnote"].some(f=>String(x[f]??"")!=="");
+  const targets=lead?rows.filter(x=>x===row||(x.blk===row.blk&&!hasData(x))):[row];
+  targets.forEach(x=>{x.test=name;x.src=srcOfPreset(p);if(p.custom){x.custom="";x.csrc="";x.cnote=""}});
+}
+const testDatalist=g=>`<datalist id="testNames">${PRESETS.filter(p=>p.group===g).map(p=>`<option value="${esc(p.test)}">${p.custom?"เทสกำหนดเอง":""}</option>`).join("")}</datalist>`;
+function testCell(r){
+  const p=byName(r.test);
+  return`<span class="tcell${p&&p.custom?" custom":""}"><input class="tname" data-f="test" list="testNames" maxlength="60" autocomplete="off" value="${esc(r.test)}" title="พิมพ์ชื่อเทสเอง หรือเลือกจากรายการ">`+
+    (p&&p.custom?`<input class="tunit" data-unit maxlength="20" value="${esc(p.unit)}" placeholder="หน่วย" aria-label="หน่วยของ ${esc(r.test)}">`:"")+"</span>";
+}
+/* redraw, then give focus back to whatever field the user has moved to */
+function redrawKeepingFocus(kind,row,afterEnter){
+  setTimeout(()=>{
+    const a=document.activeElement,tr=a&&a.closest&&a.closest("#view tr[data-i]");
+    let i=tr?+tr.dataset.i:null,f=tr?(a.dataset.f||"level"):null;
+    if(afterEnter){i=state.rows[state.group].indexOf(row);f="mean"}
+    const x=$("keyinWrap")?$("keyinWrap").scrollLeft:0,y=$("keyinWrap")?$("keyinWrap").scrollTop:0,wy=scrollY;
+    pageKeyin(kind);
+    if($("keyinWrap")){$("keyinWrap").scrollLeft=x;$("keyinWrap").scrollTop=y}scrollTo(scrollX,wy);
+    if(i!=null&&f){const n=document.querySelector(`#view tr[data-i="${i}"] [data-f="${f}"]`);if(n)n.focus({preventScroll:true})}
+  },0);
+}
+/* a typed name -> an existing test of this group, or (after confirmation) a new user-defined one; null = keep the old name */
+function resolveTestName(g,typed){
+  const name=typed.trim().replace(/\s+/g," ");if(!name)return null;
+  const same=PRESETS.find(p=>p.test.toLowerCase()===name.toLowerCase());
+  if(same){if(same.group!==g){alert(`“${same.test}” เป็นเทสของกลุ่ม ${same.group} — สลับกลุ่มก่อน`);return null}return same.test}
+  if(name.includes("|")){alert("ชื่อเทสห้ามมีเครื่องหมาย |");return null}
+  const near=IO.matchPreset(name,basePresets().filter(p=>p.group===g));
+  if(!confirm(`สร้างเทสใหม่ชื่อ “${name}” (เทสกำหนดเอง กลุ่ม ${g}) ?\nต้องใส่ Custom TEa % และที่มาเองในหน้า Key-in Sigma${near?`\n\nชื่อใกล้เคียงกับ “${near.test}” ถ้าหมายถึงเทสนี้ กด ยกเลิก แล้วเลือกจากรายการ`:""}`))return null;
+  state.customTests.push({group:g,test:name,unit:""});syncCustom();return name;
+}
+function bindTestCell(tr,kind){
+  const rows=state.rows[state.group],row=rows[+tr.dataset.i],el=tr.querySelector('[data-f="test"]');let enter=false;
+  /* the box is emptied while focused so the list shows every test; leaving it empty keeps the current name */
+  const open=()=>{if(el.value===row.test){el.placeholder=row.test+" — พิมพ์ชื่อใหม่";el.value=""}};
+  el.addEventListener("focus",open);
+  el.addEventListener("blur",()=>{if(!el.value.trim())el.value=row.test});
+  el.addEventListener("keydown",e=>{
+    if(e.isComposing)return;
+    if(e.key==="Enter"){e.preventDefault();enter=true;el.blur()}
+    if(e.key==="Escape"){el.value=row.test;el.blur()}});
+  el.addEventListener("change",()=>{
+    const old=row.test,name=resolveTestName(state.group,el.value),byEnter=enter;enter=false;
+    if(!name||name===old){el.value=old;return}
+    changeTest(rows,row,name);save();redrawKeepingFocus(kind,row,byEnter);
+    setStatus(byName(name).custom?`ใช้ชื่อเทสกำหนดเอง “${name}” — กรอกหน่วยใต้ชื่อ และใส่ Custom TEa % ในหน้า Key-in Sigma`:`เลือกเทส ${name} แล้ว`);
+  });
+  const u=tr.querySelector("[data-unit]");
+  if(u)u.addEventListener("change",()=>{const c=state.customTests.find(c=>c.test===row.test);if(c){c.unit=u.value.trim();syncCustom();save();redrawKeepingFocus(kind,row,false)}});
+}
 function pageKeyin(kind){
+  pruneCustom();
   const g=state.group,rows=state.rows[g],isU=kind==="unc";
   const opts=PRESETS.filter(p=>p.group===g).map(p=>p.test);
   const heads=isU
@@ -879,7 +1018,7 @@ function pageKeyin(kind){
   const inp=(f,v,st)=>`<td><input data-f="${f}" inputmode="decimal" value="${esc(v)}" ${st?`style="${st}"`:""}></td>`;
   const out=k=>`<td class="out" data-o="${k}"></td>`;
   const body=view(g).map(v=>{const r=v.r,i=v.i;
-    const common=`<td><select data-f="test">${opts.map(o=>`<option ${o===r.test?"selected":""}>${esc(o)}</option>`).join("")}</select></td>
+    const common=`<td class="l">${testCell(r)}</td>
     <td><input class="wl" data-f="level" value="${esc(r.level)}"></td>${inp("mean",r.mean)}${inp("sd",r.sd)}<td><input class="w2" data-f="cvlist" placeholder="เช่น 2.1, 1.8, 2.4" value="${esc(r.cvlist||"")}" style="width:150px"></td>${out("cv")}
     ${biasCell(r)}${out("mb")}`;
     const rest=isU
@@ -887,21 +1026,34 @@ function pageKeyin(kind){
       :`<td class="out l" data-o="clia"></td>${out("ric")}<td class="l srccell"><div class="srcrow"><select data-f="src">${(byName(r.test)?.custom?[SRC.CUSTOM]:Object.values(SRC).filter(o=>o!==SRC.WSLH||byName(r.test)?.wslh||r.src===SRC.WSLH)).map(o=>`<option ${o===r.src?"selected":""}>${o}</option>`).join("")}</select>${customFields(r)}</div>${customExtra(r)}${wslhInfo(r)}</td>${out("tea")}${out("sg")}${out("cl")}`;
     return`<tr data-i="${i}" ${trc(v)}>${common}${rest}<td><button class="del" title="เพิ่ม level ของ test นี้" data-add>+L</button><button class="del" data-del title="ลบแถว">✕</button></td></tr>`}).join("");
   const page=isU?"Key-in Uncertainty":"Key-in Sigma";
-  $("view").innerHTML=`<p class="note"><b>${page}</b> — ${isU?"กรอกข้อมูลที่ใช้คิด Measurement Uncertainty (Mean, SD, EQA bias, u_ref, u_cal, k)":"กรอกข้อมูลที่ใช้คิด Sigma (Mean, SD, EQA bias, แหล่ง TEa) · TEa eff = Effective TEa (TEa ที่ใช้จริง) = max(TEa%, TEa abs/Mean×100) — ดูคำอธิบายในแท็บ “วิธีคำนวณ & คำอธิบาย”"} · Mean/SD/Bias ใช้ร่วมกับอีกหน้าเดียวกัน กรอกครั้งเดียวได้ผลทั้งสองหน้า · ต้องการคีย์ใน Excel? กด <b>⬇ Template</b> ด้านบน แล้ว <b>Import</b> กลับเข้ามา</p>
-    ${infoForm(g)}${settingsBar(isU?["bias","cv"]:["bias","cv","dec","rules"])}<div class="bar"><button class="btn" id="addRow">+ เพิ่มแถว (test ใหม่)</button><button class="btn" id="addCustom" aria-expanded="${customOpen}">+ เทสใหม่ (กำหนดเอง)</button><button class="btn" id="loadEx">โหลดข้อมูลตัวอย่าง</button>
+  $("view").innerHTML=`<details class="helpbox" id="helpBox" ${state.ui.helpOpen?"open":""}><summary>ℹ️ วิธีใช้หน้า ${page}</summary><p class="note"><b>${page}</b> — ${isU?"กรอกข้อมูลที่ใช้คิด Measurement Uncertainty (Mean, SD, EQA bias, u_ref, u_cal, k)":"กรอกข้อมูลที่ใช้คิด Sigma (Mean, SD, EQA bias, แหล่ง TEa) · TEa eff = Effective TEa (TEa ที่ใช้จริง) = max(TEa%, TEa abs/Mean×100) — ดูคำอธิบายในแท็บ “วิธีคำนวณ & คำอธิบาย”"} · Mean/SD/Bias ใช้ร่วมกับอีกหน้าเดียวกัน กรอกครั้งเดียวได้ผลทั้งสองหน้า · ต้องการคีย์ใน Excel? เปิดเมนู <b>นำเข้า / Template ▾</b> กด <b>⬇ Template</b> แล้ว <b>Import</b> กลับเข้ามา · ในช่อง %CV รายเดือนและ bias วางคอลัมน์จาก Excel ได้ · กด Enter หรือ ↑ ↓ เพื่อเลื่อนไปแถวถัดไปในคอลัมน์เดิม</p></details>
+    ${infoForm(g)}${settingsBar(isU?["bias","cv"]:["bias","cv","dec","rules"])}<div class="bar"><button class="btn" id="addRow">+ เพิ่มแถว (test ใหม่)</button><button class="btn" id="loadEx" title="แทนที่ข้อมูลในตารางด้วยข้อมูลตัวอย่าง (ต่างจากการดาวน์โหลดไฟล์ตัวอย่าง)">โหลดข้อมูลตัวอย่างเข้าตาราง</button>
     <button class="btn" id="clearAll">ล้างทั้งหมด</button>
-    <span class="note">${g}: QC ${g==="CBC"?3:2} level ต่อ test เป็นค่าเริ่มต้น · กด <b>+L</b> เพื่อเพิ่ม level · ข้อมูลบันทึกในเบราว์เซอร์อัตโนมัติ</span></div>`+customPanel(g)+table(heads,body)+(isU?uncAbbrHtml():csrcDatalist());
+    <details class="addhelp" id="addHelp" ${state.ui.addHelp?"open":""}><summary>❓ คำอธิบายการเพิ่มเทส</summary><div class="note"><ul>
+      <li>กด <b>+ เพิ่มแถว (test ใหม่)</b> หนึ่งครั้ง = เทสใหม่ครบ level ของกลุ่ม (${g}: ${defaultLevels(g)} level, L1–L${defaultLevels(g)}) ต่อท้ายตาราง</li>
+      <li>ช่อง <b>Test</b>: เลือกจากรายการ หรือ<b>พิมพ์ชื่อเทสเอง</b>แล้วกด Enter (ยืนยันเพื่อสร้างเทสกำหนดเอง จากนั้นกรอกหน่วยข้างชื่อ) · เลือกที่แถว L1 แถวอื่นที่ยังไม่มีข้อมูลจะเปลี่ยนตาม</li>
+      <li>เทสกำหนดเองไม่มีเกณฑ์ CLIA/Ricos/WSLH — ใส่ <b>Custom TEa %</b> และแหล่งที่มาในหน้า <b>Key-in Sigma</b></li>
+      <li>กด <b>+L</b> เพื่อเพิ่ม level · กด <b>✕</b> เพื่อลบทีละแถว (กด <b>↶ เลิกทำ</b> ได้) · ชื่อเทสกำหนดเองที่ไม่มีแถวหรือผล EQA ใช้แล้วจะถูกลบออกจากรายการเอง</li>
+      <li>ข้อมูลบันทึกในเบราว์เซอร์อัตโนมัติ</li></ul></div></details></div>`+findBar(isU)+table(heads,body).replace('<div class="wrap">',`<div class="wrap keyin stick acts${state.ui.compact?" compact":""}" id="keyinWrap">`)+(isU?uncAbbrHtml():csrcDatalist())+testDatalist(g);
   bindInfoForm(g);bindSettings();
-  $("addRow").onclick=()=>{rows.push(newRow(g));save();pageKeyin(kind)};
-  bindCustom(g,kind);
+  $("addRow").onclick=()=>{
+    const used=new Set(rows.map(x=>x.test)),list=PRESETS.filter(x=>x.group===g),pick=(list.find(x=>!used.has(x.test))||list[0]).test;
+    const blk="b"+Date.now().toString(36)+rows.length,n=defaultLevels(g),first=rows.length;
+    for(let k=1;k<=n;k++)rows.push(Object.assign(newRow(g,pick,"L"+k),{blk}));
+    finder.q="";finder.f="all";save();pageKeyin(kind);
+    setStatus(`เพิ่มเทส ${pick} แล้ว ${n} level (L1–L${n}) ท้ายตาราง — เลือกชื่อเทสที่แถว L1 แถวอื่นจะเปลี่ยนตาม`);
+    flashRow(first);const s=document.querySelector(`#view tr[data-i="${first}"] [data-f="test"]`);if(s)s.focus({preventScroll:true});
+  };
+  const ah=$("addHelp");if(ah)ah.addEventListener("toggle",()=>{state.ui.addHelp=ah.open;save()});
   $("loadEx").onclick=()=>{if(rows.length&&!confirm("แทนที่ข้อมูลของ "+g+" ด้วยข้อมูลตัวอย่าง?\nข้อมูลที่กรอกไว้ในกลุ่มนี้จะหาย (ควร Export สำรองก่อน)"))return;state.rows[g]=exampleRows(g);exampleEqa(g);save();pageKeyin(kind)};
-  $("clearAll").onclick=()=>{if(confirm("ล้างข้อมูลทั้งหมดในกลุ่มนี้?")){state.rows[g]=[];Object.keys(state.eqa).filter(k=>k.startsWith(g+"|")).forEach(k=>delete state.eqa[k]);save();pageKeyin(kind)}};
+  $("clearAll").onclick=()=>{if(confirm("ล้างข้อมูลทั้งหมดในกลุ่มนี้?")){offerUndo(`ล้างข้อมูล ${g} แล้ว`);state.rows[g]=[];Object.keys(state.eqa).filter(k=>k.startsWith(g+"|")).forEach(k=>delete state.eqa[k]);save();pageKeyin(kind)}};
   $("view").querySelectorAll("tr[data-i]").forEach(tr=>{
     const i=+tr.dataset.i;
-    tr.querySelectorAll("[data-f]").forEach(el=>el.addEventListener(el.tagName==="SELECT"?"change":"input",()=>{
+    bindTestCell(tr,kind);
+    tr.querySelectorAll('[data-f]:not([data-f="test"])').forEach(el=>el.addEventListener(el.tagName==="SELECT"?"change":"input",()=>{
       const field=el.dataset.f,before=rows[i][field];
       rows[i][field]=el.value;
-      if(el.dataset.f==="test"){const p=byName(el.value);rows[i].src=srcOfPreset(p);if(p.custom){rows[i].custom="";rows[i].csrc="";rows[i].cnote=""}save();pageKeyin(kind);return}
+      if(el.dataset.f==="test"){changeTest(rows,rows[i],el.value);save();pageKeyin(kind);return}
       if(field==="src"){followSource(rows,rows[i],before);save();pageKeyin(kind);return}
       if(SYNC_FIELDS.includes(field)){
         if(field==="cnote")noteOpen.add(rows[i]);
@@ -915,7 +1067,6 @@ function pageKeyin(kind){
     const nb=tr.querySelector("[data-note]");
     if(nb)nb.onclick=()=>{
       const row=rows[i],line=tr.querySelector(".cnoteline");
-      if(row.cnote){line.querySelector("input").focus();return}
       if(noteOpen.has(row))noteOpen.delete(row);else noteOpen.add(row);
       refreshCustomUi();if(noteOpen.has(row))line.querySelector("input").focus()};
     tr.querySelector("[data-add]").onclick=()=>{
@@ -923,58 +1074,31 @@ function pageKeyin(kind){
       const n=rows.filter(x=>x.test===rows[i].test).length+1,s=rows[i];
       const nr=newRow(g,s.test,"L"+n);Object.assign(nr,{src:s.src,custom:s.custom,csrc:s.csrc,cnote:s.cnote||"",uref:s.uref,ucal:s.ucal,k:s.k});
       rows.splice(last+1,0,nr);save();pageKeyin(kind)};
-    tr.querySelector("[data-del]").onclick=()=>{rows.splice(i,1);save();pageKeyin(kind)};
+    tr.querySelector("[data-del]").onclick=()=>{offerUndo(`ลบแถว ${rows[i].test} ${rows[i].level} แล้ว`);rows.splice(i,1);save();pageKeyin(kind)};
     keyinOut(tr,kind);
   });
+  $("view").querySelectorAll("[data-goeqa]").forEach(b=>b.onclick=()=>goEqa(b.dataset.goeqa));
   refreshCustomUi();
+  enhanceKeyin(kind);
 }
-let customOpen=false;
-function customPanel(g){
-  const mine=state.customTests.filter(c=>c.group===g);
-  if(!customOpen&&!mine.length)return"";
-  return`<div class="doc custombox">${customOpen?`<form id="customForm" class="bar" autocomplete="off"><label>ชื่อเทส<input id="ctName" maxlength="60" placeholder="เช่น Procalcitonin" style="width:220px;text-align:left"></label>
-    <label>หน่วย<input id="ctUnit" maxlength="20" placeholder="เช่น ng/mL" style="width:110px;text-align:left"></label>
-    <button class="btn" type="submit">สร้างเทส (${g}, ${g==="CBC"?3:2} level)</button><button class="btn" type="button" id="ctCancel">ยกเลิก</button>
-    <span class="note" style="flex:1 1 100%">เทสกำหนดเองไม่มีเกณฑ์ CLIA/Ricos ในระบบ — ใส่ <b>Custom TEa %</b> และที่มาในหน้า <b>Key-in Sigma</b><br><span class="warn" id="ctErr" role="alert"></span></span></form>`:""}
-    ${mine.length?`<div class="bar ctlist"><span class="note">เทสกำหนดเอง (${g}):</span>${mine.map(c=>`<span class="ctchip">${esc(c.test)}${c.unit?` <small>(${esc(c.unit)})</small>`:""}<button class="del" data-ctdel="${esc(c.test)}" title="ลบเทสนี้" aria-label="ลบเทส ${esc(c.test)}">✕</button></span>`).join("")}</div>`:""}</div>`;
-}
-function customNameError(name){
-  if(!name)return"กรุณาพิมพ์ชื่อเทส";
-  if(name.includes("|"))return"ชื่อเทสห้ามมีเครื่องหมาย |";
-  if(PRESETS.some(p=>p.test.trim().toLowerCase()===name.toLowerCase()))return"มีเทสชื่อนี้ในรายการแล้ว — เลือกจากช่อง Test ได้เลย";
-  return"";
-}
-function bindCustom(g,kind){
-  $("addCustom").onclick=()=>{customOpen=!customOpen;pageKeyin(kind);if(customOpen)$("ctName").focus()};
-  const f=$("customForm");
-  if(f){
-    $("ctCancel").onclick=()=>{customOpen=false;pageKeyin(kind)};
-    f.onsubmit=e=>{e.preventDefault();
-      const name=$("ctName").value.trim().replace(/\s+/g," "),unit=$("ctUnit").value.trim(),err=customNameError(name);
-      if(err){$("ctErr").textContent=err;return}
-      state.customTests.push({group:g,test:name,unit});syncCustom();
-      for(let k=1;k<=(g==="CBC"?3:2);k++)state.rows[g].push(newRow(g,name,"L"+k));
-      customOpen=false;save();pageKeyin(kind);setStatus(`สร้างเทส “${name}” แล้ว — แถวใหม่อยู่ท้ายตาราง`);
-      const tr=$("view").querySelectorAll("tr[data-i]");if(tr.length)tr[tr.length-1].scrollIntoView({block:"center"});
-    };
-  }
-  $("view").querySelectorAll("[data-ctdel]").forEach(b=>b.onclick=()=>{
-    const name=b.dataset.ctdel,n=state.rows[g].filter(x=>x.test===name).length;
-    if(!confirm(`ลบเทส “${name}” ?\nข้อมูล ${n} แถวและผล EQA ของเทสนี้จะถูกลบด้วย`))return;
-    GROUPS.forEach(x=>{state.rows[x]=state.rows[x].filter(v=>v.test!==name);delete state.eqa[x+"|"+name];delete state.meta[x+"|"+name]});
-    state.customTests=state.customTests.filter(c=>c.test!==name);syncCustom();save();pageKeyin(kind);
-  });
+/* a typed (user-defined) test exists only while a row or a filled-in EQA trial uses it */
+function pruneCustom(){
+  const filled=x=>["lab","gm","gsd"].some(f=>String(x[f]??"").trim()!=="");
+  const unused=state.customTests.filter(c=>!GROUPS.some(g=>state.rows[g].some(x=>x.test===c.test)||(state.eqa[eqaKey(g,c.test)]||[]).some(filled)));
+  if(!unused.length)return;
+  unused.forEach(c=>GROUPS.forEach(g=>{delete state.eqa[eqaKey(g,c.test)];delete state.meta[eqaKey(g,c.test)]}));
+  state.customTests=state.customTests.filter(c=>!unused.includes(c));syncCustom();save();
 }
 const CSRC_LIST=["Data Innovations — Total Allowable Error Table","เกณฑ์ผู้จัด EQA/PT","เอกสารผู้ผลิตน้ำยา/เครื่อง","EFLM Biological Variation Database","RCPAQAP Allowable limits","RiliBÄK","เอกสารวิชาการ/มาตรฐานวิชาชีพ","กำหนดโดยห้องปฏิบัติการ"];
 const csrcDatalist=()=>`<datalist id="csrcList">${CSRC_LIST.map(x=>`<option value="${x}">`).join("")}</datalist>`;
 const noteOpen=new WeakSet(),SYNC_FIELDS=["custom","csrc","cnote"];
-const noteShown=r=>!!(r.cnote||noteOpen.has(r));
-const noteLabel=r=>r.cnote?"📝 หมายเหตุ ●":noteShown(r)?"− หมายเหตุ":"+ หมายเหตุ";
+const noteShown=r=>noteOpen.has(r);
+const noteLabel=r=>r.cnote?"📝●":"📝";
 function customFields(r){
   if(r.src!==SRC.CUSTOM)return"";
-  return`<span class="cline"><label>TEa %<input class="cpct" data-f="custom" inputmode="decimal" value="${esc(r.custom)}" placeholder="เช่น 10"></label>
-    <input class="csrcin" data-f="csrc" list="csrcList" maxlength="200" value="${esc(r.csrc||"")}" placeholder="แหล่งที่มา: พิมพ์เองหรือเลือก" aria-label="แหล่งที่มาของ Custom TEa">
-    <button type="button" class="notebtn${r.cnote?" on":""}" data-note aria-expanded="${noteShown(r)}">${noteLabel(r)}</button></span>`;
+  return`<span class="cline"><label><input class="cpct" data-f="custom" inputmode="decimal" value="${esc(r.custom)}" placeholder="TEa" title="TEa %">%</label>
+    <input class="csrcin" data-f="csrc" list="csrcList" maxlength="200" value="${esc(r.csrc||"")}" placeholder="แหล่งที่มา" aria-label="แหล่งที่มาของ Custom TEa">
+    <button type="button" class="notebtn${r.cnote?" on":""}" data-note aria-expanded="${noteShown(r)}" title="${esc(r.cnote?"หมายเหตุ: "+r.cnote:"เพิ่มหมายเหตุ")}" aria-label="หมายเหตุของ Custom TEa">${noteLabel(r)}</button></span>`;
 }
 function wslhInfo(r){
   const w=r.src===SRC.WSLH&&byName(r.test)?.wslh;
@@ -1013,6 +1137,8 @@ function refreshCustomUi(){
     btn.textContent=noteLabel(r);btn.classList.toggle("on",!!r.cnote);btn.setAttribute("aria-expanded",noteShown(r));
     const f=firstLevel(rows,r),same=f!==r&&f.src===SRC.CUSTOM&&(r.custom||r.csrc)&&SYNC_FIELDS.every(k=>String(r[k]||"")===String(f[k]||""));
     hint.hidden=!same;hint.textContent=same?`↳ ตรงกับ ${f.level} (เติมตาม level แรก · แก้เองได้)`:"";
+    const src=tr.querySelector(".csrcin");if(src)src.title=(r.csrc||"แหล่งที่มาของ Custom TEa")+(same?` · ตรงกับ ${f.level} (เติมตาม level แรก แก้เองได้)`:"");
+    btn.title=r.cnote?"หมายเหตุ: "+r.cnote:"เพิ่มหมายเหตุ";
   });
 }
 function keyinOut(tr,kind){
@@ -1020,9 +1146,10 @@ function keyinOut(tr,kind){
   set("cv",c?f2(c.cv):"");{const e=q("cv");if(e)e.title=c?"CV จาก: "+c.cvSrc:""}set("mb",c?f2(c.meanBias):"");{const e=q("mb");if(e)e.title=c?"Bias จาก: "+c.biasSrc+" · เฉลี่ยมีเครื่องหมาย "+f2(c.meanSigned)+"% · เฉลี่ย |bias| "+f2(c.meanAbs)+"%":""}
   if(kind==="unc"){set("rms",c?f2(c.rms):"");set("uc",c?f2(c.uc):"");set("U",c?f2(c.U):"");set("res",c?fmtU(c.mean,c.Uabs,c.unit):"")}
   else{
-    set("clia",p.custom?"— (เทสกำหนดเอง)":p.clia_pct||p.clia_abs?p.clia_text:"— (ไม่มีใน CLIA)");set("ric",p.custom||!p.ric.TE?"—":p.ric.TE);{const w=teaWarn(r,p,c);q("tea").innerHTML=(c?f2(c.tea):"")+(w.length?`<br><small class="warn">⚠ ${w.join(" · ")}</small>`:"")}set("sg",c&&c.sigma!=null?f2(c.sigma):"");
+    set("clia",p.custom?"— (เทสกำหนดเอง)":p.clia_pct||p.clia_abs?p.clia_text:"— (ไม่มีใน CLIA)");set("ric",p.custom||!p.ric.TE?"—":p.ric.TE);{const w=teaWarn(r,p,c);q("tea").innerHTML=(w.length?`<span class="warnico" tabindex="0" role="img" title="${esc(w.join(" · "))}" aria-label="${esc("คำเตือน: "+w.join(" · "))}">⚠</span> `:"")+(c?f2(c.tea):"")}set("sg",c&&c.sigma!=null?f2(c.sigma):"");
     q("cl").innerHTML=c?chip(c.sigma):"";
   }
+  decorateRow(tr,kind,r,c);
 }
 
 /* ---------- Key-in EQA (trial-by-trial, per test) ---------- */
@@ -1033,6 +1160,7 @@ function eqaStats(g,tst){
 }
 const eqaSummary=(g,tst)=>{const s=eqaStats(g,tst);return s.n?`${s.n} รอบ · เฉลี่ย |bias| ${f2(s.meanAbs)}% · เฉลี่ยมีเครื่องหมาย ${f2(s.meanSigned)}% · RMS ${f2(s.rms)}%`:"ยังไม่มีข้อมูล"};
 function pageEqa(){
+  pruneCustom();
   const g=state.group,tests=[...new Set(state.rows[g].map(r=>r.test))];
   const panels=tests.map(tst=>{
     const k=eqaKey(g,tst),tr=state.eqa[k]||[],m=state.meta[k]||{};
@@ -1046,7 +1174,7 @@ function pageEqa(){
       <div class="bar" style="margin-top:8px"><button class="btn sm" data-add="1">+ 1 รอบ</button><button class="btn sm" data-add="6">+ 6 รอบ</button><button class="btn sm" data-clr>ล้างรอบของเทสนี้</button></div></details>`}).join("");
   $("view").innerHTML=`<p class="note"><b>Key-in EQA</b> — กรอกผลเข้าร่วม EQA/PT <u>รายเทสรายรอบ</u>: Lab result, Group mean (และ Group SD ถ้ามี) ระบบคำนวณ <b>%Bias = (Lab − Group mean) / Group mean × 100</b> และ <b>SDI = (Lab − Group mean) / Group SD</b> ให้อัตโนมัติ · เมื่อเทสมีข้อมูลที่นี่ หน้า Key-in จะใช้ bias จากตารางนี้แทนช่อง bias ที่กรอกเอง (ใช้กับทุก level ของเทสนั้น) · Bias ที่ใช้คิด Sigma เลือกวิธีได้ด้านล่าง</p>
     ${infoForm(g)}${settingsBar(["bias"])}
-    <div class="bar"><button class="btn sm" id="eqaOpenAll">เปิดทุกเทส</button><button class="btn sm" id="eqaCloseAll">ปิดทุกเทส</button><span class="note">${g}: ${tests.length} เทส</span></div>
+    <div class="bar"><button class="btn sm" id="eqaOpenAll">เปิดทุกเทส</button><button class="btn sm" id="eqaCloseAll">ปิดทุกเทส</button><span class="note">${g}: ${tests.length} เทส</span><span class="findbar"><input id="eqaFind" type="search" placeholder="🔍 ค้นหาเทส" aria-label="ค้นหาเทสในหน้า Key-in EQA" value="${esc(finder.q)}"></span></div>
     ${panels||'<p class="note">ยังไม่มีเทส — เพิ่มข้อมูลในหน้า Key-in ก่อน</p>'}`;
   bindInfoForm(g);bindSettings();
   $("eqaOpenAll").onclick=()=>{tests.forEach(x=>eqaOpen.add(eqaKey(g,x)));pageEqa()};
@@ -1075,6 +1203,7 @@ function pageEqa(){
     det.querySelector("[data-clr]").onclick=()=>{delete state.eqa[k];eqaOpen.add(k);save();pageEqa()};
     refresh();
   });
+  setTimeout(afterShow,0);
 }
 
 /* ---------- 2) Uncertainty ---------- */
@@ -1252,17 +1381,25 @@ function pageGuide(){
   const go=(tab,label)=>`<button class="btn sm" data-go="${tab}">${label} →</button>`;
   const steps=[
     ["เตรียมข้อมูลและล้างข้อมูลตัวอย่าง",
-     `เปิดครั้งแรกจะมี <b>ข้อมูลตัวอย่าง (ค่าสมมติ)</b> ใส่ไว้ให้ดูตัวอย่างการทำงาน ก่อนกรอกข้อมูลจริงให้กดล้างข้อมูลตัวอย่างก่อน ข้อมูลทั้งหมดถูกเก็บในเบราว์เซอร์ของเครื่องนี้เท่านั้น (ไม่ส่งออกไปที่ใด) · ต้องการดูตัวอย่างอีกครั้ง กด <b>โหลดข้อมูลตัวอย่าง</b> ในหน้า Key-in (ระบบถามยืนยันก่อนแทนที่ข้อมูล และได้ค่าเหมือนเดิมทุกครั้ง) หรือโหลดไฟล์ <b>⬇ ข้อมูลตัวอย่าง</b> ไปลอง Import
+     `เปิดครั้งแรกจะมี <b>ข้อมูลตัวอย่าง (ค่าสมมติ)</b> ใส่ไว้ให้ดูตัวอย่างการทำงาน ก่อนกรอกข้อมูลจริงให้กดล้างข้อมูลตัวอย่างก่อน ข้อมูลทั้งหมดถูกเก็บในเบราว์เซอร์ของเครื่องนี้เท่านั้น (ไม่ส่งออกไปที่ใด) · ต้องการดูตัวอย่างอีกครั้ง กด <b>โหลดข้อมูลตัวอย่างเข้าตาราง</b> ในหน้า Key-in (ระบบถามยืนยันก่อนแทนที่ข้อมูล และได้ค่าเหมือนเดิมทุกครั้ง) หรือดาวน์โหลด <b>ไฟล์ตัวอย่าง</b> (ในเมนู <b>⬆ นำเข้า / Template ▾</b>) ไปลอง Import
       <div class="g-act"><button class="btn sm" id="gClear">🗑 ล้างข้อมูลตัวอย่างทั้ง Biochemistry และ CBC</button></div>`],
     ["กรอกข้อมูลทั่วไป: รพ. / Lab / EQA / Analyzer / S/N",
-     `ไปที่หน้า <b>Key-in</b> (Uncertainty หรือ Sigma) กรอกกรอบด้านบน: โรงพยาบาล, Lab, ชื่อ EQA/PT, ชื่อ Analyzer และ S/N ของเครื่อง <u>แยกตามกลุ่ม</u> (Biochemistry / CBC ใช้เครื่องและ EQA คนละชุด — เลือกกลุ่มด้วยปุ่มสลับด้านบนตาราง) ข้อมูลนี้จะแสดงที่หัวรายงานทุกหน้า<br>กรอบเดียวกันมี <b>ชื่อชุดข้อมูล</b> (เช่น “BC-6200 unit 1” — ใช้ตั้งชื่อไฟล์ตอน Export และชื่อไฟล์ PDF ช่อง “ชื่อชุดข้อมูล / ชื่อไฟล์” ที่แถบเครื่องมือด้านบนก็คือช่องเดียวกัน), <b>ช่วงเวลาที่ประเมิน</b>, <b>ผู้จัดทำ / ผู้ตรวจสอบ-อนุมัติ</b> และ <b>ข้อมูล IQC</b> (ชื่อ material, Lot, วันหมดอายุของแต่ละ level) ซึ่งจะแสดงที่หัวและท้ายรายงาน
+     `ไปที่หน้า <b>Key-in</b> (Uncertainty หรือ Sigma) กดเปิดกรอบ <b>ข้อมูลห้องปฏิบัติการ / EQA / เครื่อง / ผู้จัดทำ</b> แล้วกรอก: โรงพยาบาล, Lab, ชื่อ EQA/PT, ชื่อ Analyzer และ S/N ของเครื่อง <u>แยกตามกลุ่ม</u> (Biochemistry / CBC ใช้เครื่องและ EQA คนละชุด — เลือกกลุ่มด้วยปุ่มสลับด้านบนตาราง) ข้อมูลนี้จะแสดงที่หัวรายงานทุกหน้า<br><b>ชื่อชุดข้อมูล</b> (เช่น “BC-6200 unit 1”) กรอกที่ช่อง “ชื่อชุดข้อมูล / ชื่อไฟล์” บนแถบเครื่องมือ ใช้ตั้งชื่อไฟล์ตอน Export และ PDF · ในกรอบเดียวกันยังมี <b>ช่วงเวลาที่ประเมิน</b>, <b>ผู้จัดทำ / ผู้ตรวจสอบ-อนุมัติ</b> และ <b>ข้อมูล IQC</b> (ชื่อ material, Lot, วันหมดอายุของแต่ละ level) ซึ่งจะแสดงที่หัวและท้ายรายงาน
       <div class="g-act">${go("Key-in Uncertainty","ไปหน้า Key-in")}</div>`],
     ["Key-in ข้อมูล IQC ต่อ level",
-     `แต่ละเทสมี QC เริ่มต้น <b>Biochemistry 2 level</b> และ <b>CBC 3 level</b> (1 แถว = 1 level) · เทสที่ไม่มีในรายการ กด <b>+ เทสใหม่ (กำหนดเอง)</b> ตั้งชื่อและหน่วยเอง แล้วใส่ <b>Custom TEa %</b> พร้อมที่มาในหน้า Key-in Sigma · กรอก <b>Mean</b> และ <b>SD</b> ของ IQC สะสมระยะยาว ระบบคำนวณ CV% ให้ทันที — หรือกรอก <b>%CV รายเดือน</b> (คั่นด้วย comma เช่น <code>2.1, 1.8, 2.4</code>) แทน SD ได้ (ถ้ากรอก ระบบใช้ %CV รายเดือนก่อน; ไม่มี Mean ก็ได้ถ้าเกณฑ์ TEa เป็น % แต่ U (abs) และเกณฑ์หน่วยสัมบูรณ์ต้องมี Mean) · ต้องการเพิ่ม level กด <b>+L</b> · เพิ่มเทสใหม่กด <b>+ เพิ่มแถว</b> · ลบแถวกด ✕
-      <br><span class="note">ทางลัด: กรอกใน Excel ก็ได้ — กด <b>⬇ Template (Excel/CSV)</b> ที่แถบเครื่องมือด้านบน กรอกแล้วกด <b>⬆ Import CSV / Excel</b> ติ๊ก “เพิ่มต่อท้าย” ถ้าไม่ต้องการแทนที่ข้อมูลเดิม</span>`],
+     `แต่ละเทสมี QC เริ่มต้น <b>Biochemistry 2 level</b> และ <b>CBC 3 level</b> (1 แถว = 1 level) · เทสที่ไม่มีในรายการ กด <b>+ เพิ่มแถว (test ใหม่)</b> แล้ว<b>พิมพ์ชื่อเทสเอง</b>ในช่อง Test กรอกหน่วยข้างชื่อ แล้วใส่ <b>Custom TEa %</b> พร้อมที่มาในหน้า Key-in Sigma · กรอก <b>Mean</b> และ <b>SD</b> ของ IQC สะสมระยะยาว ระบบคำนวณ CV% ให้ทันที — หรือกรอก <b>%CV รายเดือน</b> (คั่นด้วย comma เช่น <code>2.1, 1.8, 2.4</code>) แทน SD ได้ (ถ้ากรอก ระบบใช้ %CV รายเดือนก่อน; ไม่มี Mean ก็ได้ถ้าเกณฑ์ TEa เป็น % แต่ U (abs) และเกณฑ์หน่วยสัมบูรณ์ต้องมี Mean) · ต้องการเพิ่ม level กด <b>+L</b> · เพิ่มเทสใหม่กด <b>+ เพิ่มแถว (test ใหม่)</b> ได้ครบทุก level แล้วเลือกหรือพิมพ์ชื่อในช่อง Test · ลบแถวกด ✕ (กด ↶ เลิกทำ ได้)
+      <br><span class="note">ทางลัด: กรอกใน Excel ก็ได้ — ในเมนู <b>⬆ นำเข้า / Template ▾</b> กด <b>⬇ Template (Excel/CSV)</b> กรอกแล้วกด <b>⬆ Import CSV / Excel</b> ในเมนูเดียวกัน ติ๊ก “เพิ่มต่อท้าย” ถ้าไม่ต้องการแทนที่ข้อมูลเดิม</span>`],
     ["กรอกผล EQA รายเทสรายรอบ (แท็บ Key-in EQA)",
      `แต่ละเทสกรอก <b>Lab result</b> และ <b>Group mean</b> (+ <b>Group SD</b> ถ้ามี) ของ EQA/PT แต่ละรอบ ระบบคำนวณ <b>%Bias = (Lab − Group mean)/Group mean × 100</b> และ <b>SDI</b> ให้เอง · ใช้กับทุก level ของเทสนั้น · ใส่ <b>Methodology</b> และ <b>ชื่อโปรแกรม EQA ของเทสนั้น</b> (ถ้าต่างจากของกลุ่ม) ได้ในกรอบเดียวกัน · ถ้าไม่มีผลรายรอบ กรอก bias เป็นรายการ (comma) ในหน้า Key-in แทนได้
       <div class="g-act">${go("Key-in EQA","Key-in EQA")}</div>`],
+    ["เครื่องมือช่วยกรอกข้อมูล",
+     `<ul><li><b>ค้นหา / กรอง</b> — ค้นชื่อเทส หรือกรอง Sigma &lt; 4, ไม่มี TEa, ยังคำนวณไม่ได้หรือค่าผิด</li>
+     <li><b>คอลัมน์ขั้นสูง</b> — ปุ่ม <b>▸ แสดงคอลัมน์ขั้นสูง</b> เปิด u<sub>ref</sub>, u<sub>cal</sub>, k, RMS bias, u<sub>c</sub> และเกณฑ์ CLIA / Ricos</li>
+     <li><b>ลิงก์ไปจุดแก้ไข</b> — ปุ่ม <b>✎ EQA n รอบ</b> ไปหน้า Key-in EQA ของเทสนั้น · ป้าย <b>TEa?</b> ไปตั้ง TEa ในหน้า Key-in Sigma</li>
+     <li><b>วางจาก Excel</b> — คัดลอกหลายเซลล์แล้ววางในช่อง %CV รายเดือน หรือ EQA bias · <b>Enter / ↑ ↓</b> เลื่อนแถวในคอลัมน์เดิม</li>
+     <li><b>ตรวจค่า</b> — ช่องกรอบแดงมีคำอธิบายใต้ช่อง · หน้าสรุปบอกจำนวน level ที่ไม่ได้นับพร้อมเหตุผลและลิงก์แก้ไข</li>
+     <li><b>↶ เลิกทำ</b> — ใช้ได้ราว 12 วินาทีหลังลบแถวหรือล้างข้อมูล (ย้อนได้ครั้งล่าสุด)</li>
+     <li><b>ปีในรายงาน</b> — เลือก พ.ศ. หรือ ค.ศ. ได้ในหน้า Report และ Export mode</li></ul>`],
     ["ตั้งค่าวิธีคำนวณ",
      `แถบ <b>⚙ วิธีคำนวณ</b> (หน้า Key-in / Sigma / QGI) เลือกได้ 3 อย่าง: <b>Bias ที่ใช้ใน Sigma/QGI</b> — เฉลี่ยของ |bias| (Absolute, ค่าเริ่มต้น) หรือ |ค่าเฉลี่ยแบบมีเครื่องหมาย| (Signed) · <b>รวม %CV รายเดือน</b> — %CV เฉลี่ยรายเดือน (ค่าเริ่มต้น) หรือ Pooled CV (RMS) · <b>สรุป Sigma / QC rule ตัดสินจาก</b> — Min (level ที่แย่สุด ค่าเริ่มต้น) หรือ Average (CV เฉลี่ยทุก level) · ดูตัวอย่างและเหตุผลในแท็บ “วิธีคำนวณ & คำอธิบาย”
       <div class="g-act">${go("วิธีคำนวณ & คำอธิบาย","อ่านคำอธิบายวิธีคำนวณ")}</div>`],
@@ -1270,7 +1407,7 @@ function pageGuide(){
      `<b>EQA bias %</b> มาจากแท็บ Key-in EQA โดยอัตโนมัติ (หรือกรอกเป็นรายการ comma เช่น <code>1.2, -0.8, 0.5</code> เมื่อไม่มีผลรายรอบ) · <b>u<sub>ref</sub></b> = ความไม่แน่นอนของค่าเป้าหมาย EQA (ไม่ทราบใส่ 0) · <b>u<sub>cal</sub></b> = ความไม่แน่นอนของ calibrator (ถ้ายังไม่รวมใน CV) · <b>k</b> = coverage factor (ปกติ 2) — เห็น u<sub>c</sub>, U% และ Mean ± U ทันทีในแถวเดียวกัน
       <div class="g-act">${go("Key-in Uncertainty","Key-in Uncertainty")}</div>`],
     ["เลือกแหล่ง TEa สำหรับ Sigma (หน้า Key-in Sigma)",
-     `เลือก <b>TEa source</b>: <b>CLIA 2025</b> หรือ <b>Ricos Desirable</b> (ตารางแสดงเกณฑ์ของทั้งสองแหล่งให้เทียบ) หรือ <b>WSLH (Data Innovations)</b> (เกณฑ์ Wisconsin State Laboratory of Hygiene ม.ค. 2025 ค่าขึ้นอัตโนมัติและแสดงเกณฑ์ใต้ตัวเลือก) หรือ <b>Custom</b> (เมื่อเลือกแล้ว จะมีช่อง <b>TEa %</b> และ <b>แหล่งที่มา</b> ข้างตัวเลือก กด <b>+ หมายเหตุ</b> เพื่อบันทึกเพิ่ม · กรอกที่ <b>level แรก</b> แล้ว level อื่นของเทสเดียวกันจะเติมตาม เฉพาะช่องที่ว่างหรือยังเหมือน level แรก) หรือ <b>Max / Min (CLIA/Ricos)</b> (ใช้ค่ามากสุด / น้อยสุดของสองแหล่ง) · ระบบเตือน ⚠ เมื่อเลือกแหล่งที่ไม่มีเกณฑ์ หรือ Custom ที่ยังไม่ระบุที่มา · ระบบคำนวณ <b>TEa eff</b> (TEa ที่ใช้จริงของแต่ละ level) และ Sigma ให้ทันที · MCV/MCH/MCHC ไม่มีเกณฑ์ใน CLIA จึงใช้ Ricos
+     `เลือก <b>TEa source</b>: <b>CLIA 2025</b> หรือ <b>Ricos Desirable</b> (ตารางแสดงเกณฑ์ของทั้งสองแหล่งให้เทียบ) หรือ <b>WSLH (Data Innovations)</b> (เกณฑ์ Wisconsin State Laboratory of Hygiene ม.ค. 2025 ค่าขึ้นอัตโนมัติและแสดงเกณฑ์ใต้ตัวเลือก) หรือ <b>Custom</b> (เมื่อเลือกแล้ว จะมีช่อง <b>TEa %</b> และ <b>แหล่งที่มา</b> ในบรรทัดเดียวกับตัวเลือก กดปุ่ม <b>📝</b> เพื่อเปิดหรือปิดช่องหมายเหตุ (📝● = มีหมายเหตุ) · กรอกที่ <b>level แรก</b> แล้ว level อื่นของเทสเดียวกันจะเติมตาม เฉพาะช่องที่ว่างหรือยังเหมือน level แรก) หรือ <b>Max / Min (CLIA/Ricos)</b> (ใช้ค่ามากสุด / น้อยสุดของสองแหล่ง) · ระบบเตือน ⚠ เมื่อเลือกแหล่งที่ไม่มีเกณฑ์ หรือ Custom ที่ยังไม่ระบุที่มา · ระบบคำนวณ <b>TEa eff</b> (TEa ที่ใช้จริงของแต่ละ level) และ Sigma ให้ทันที · MCV/MCH/MCHC ไม่มีเกณฑ์ใน CLIA จึงใช้ Ricos
       <div class="g-act">${go("Key-in Sigma","Key-in Sigma")}</div>`],
     ["ดูผลการคำนวณ",
      `<ul><li><b>Uncertainty</b> — ตารางสรุปรายเทส ตารางรายละเอียด (u<sub>Rw</sub>, u<sub>bias</sub>, u<sub>cal</sub>, u<sub>c</sub>, U%) และกราฟ U%</li>
@@ -1290,7 +1427,7 @@ function pageGuide(){
       เลือกเทสที่จะพิมพ์ / กรอง Sigma ต่ำกว่าค่าที่กำหนดได้ → กด <b>🖨 พิมพ์ / Save as PDF</b> (ถ้าหน้าต่างพิมพ์ไม่ตั้งทิศกระดาษเอง ให้เลือก Landscape / Portrait ตามที่แถบบอก)
       <div class="g-act"><button class="btn sm" data-scroll="gReport">ดูสรุปรายงานทั้งหมดที่สร้างได้ ↓</button></div>`],
     ["Export ข้อมูล / นำเข้ากลับ / ดาวน์โหลดรูปกราฟ",
-     `<b>⬇ Export CSV / Excel (.xlsx)</b> ได้ข้อมูลที่กรอกพร้อมผลคำนวณ (ไฟล์ Excel มีชีต Data ที่ Import กลับได้) · ใต้กราฟแต่ละอันมีปุ่ม <b>⬇ PNG / ⬇ SVG</b> สำหรับนำไปใส่เอกสาร
+     `เมนู <b>⬇ Export ▾</b> → <b>Export CSV / Excel (.xlsx)</b> ได้ข้อมูลที่กรอกพร้อมผลคำนวณ (ไฟล์ Excel มีชีต Data ที่ Import กลับได้) · ใต้กราฟแต่ละอันมีปุ่ม <b>⬇ PNG / ⬇ SVG</b> สำหรับนำไปใส่เอกสาร
       <div class="g-act"><button class="btn sm" data-scroll="gExport">ดูสรุป Export / Import ทั้งหมด ↓</button></div>`]
   ];
   $("view").innerHTML=`<div class="doc"><h2>📖 คู่มือการใช้งาน — Sigma &amp; Uncertainty Calculator</h2>
@@ -1299,25 +1436,25 @@ function pageGuide(){
     ${steps.map(([title,body],i)=>`<div class="g-step"><div class="g-num">${i+1}</div><div class="g-body"><h3>${title}</h3><div>${body}</div></div></div>`).join("")}
     <div class="doc" id="gExport" style="margin-top:14px"><h2>สรุปการ Export และนำเข้าข้อมูลทั้งหมด</h2>
       <table class="gt"><tr><th>ปุ่ม / ที่อยู่</th><th>ได้อะไร</th><th>เนื้อหา</th><th>ใช้ทำอะไร</th></tr>
-      <tr><td><b>⬇ Export CSV</b><br>แถบเครื่องมือด้านบน</td><td><code>mu_sigma_วันที่.csv</code></td>
+      <tr><td><b>⬇ Export CSV</b><br>เมนู Export ▾</td><td><code>mu_sigma_วันที่.csv</code></td>
         <td>ทุกแถวที่มีชื่อเทส (ทั้ง 2 กลุ่ม): รพ./Lab/EQA/Analyzer/S/N/ชุดข้อมูล/ช่วงเวลา, Group, Test, Level, Unit, Mean, SD, %CV รายเดือน, EQA bias (คำนวณจาก Key-in EQA ถ้ามี), u<sub>ref</sub>, u<sub>cal</sub>, k, TEa source และที่มา Custom, Methodology, EQA ของเทส + <b>ผลคำนวณ</b> (CV, Mean bias, RMS bias, u<sub>bias</sub>, u<sub>c</sub>, U%, U abs, TEa eff, Sigma, Class, QGI พร้อมแปลผล, QC rule)</td>
         <td>เก็บสำรอง / เปิดใน Excel / ส่งต่อ · <b>Import กลับเข้าเว็บได้</b></td></tr>
-      <tr><td><b>⬇ Export Excel (.xlsx)</b><br>แถบเครื่องมือด้านบน</td><td><code>mu_sigma_วันที่.xlsx</code></td>
+      <tr><td><b>⬇ Export Excel (.xlsx)</b><br>เมนู Export ▾</td><td><code>mu_sigma_วันที่.xlsx</code></td>
         <td>7 ชีต: <b>Info</b> (ข้อมูลทั่วไป, IQC, ผู้จัดทำ, วิธีคำนวณที่เลือก), <b>Data</b> (ข้อมูลที่กรอก), <b>EQA</b> (ผลรายรอบ + %Bias/SDI), <b>Uncertainty</b>, <b>Sigma</b>, <b>QGI</b>, <b>Summary</b> (Sigma Min/Average/ตัวที่ใช้ตัดสินรายเทส) — เป็นค่าตัวเลข ไม่มีสูตร · ตั้งชื่อไฟล์ตาม “ชื่อชุดข้อมูล”</td>
         <td>ส่งต่อ / เปิดดู · ชีต Info + Data + EQA <b>Import กลับได้</b></td></tr>
-      <tr><td><b>⬇ Template (Excel)</b></td><td><code>template_mu_sigma.xlsx</code></td>
+      <tr><td><b>⬇ Template (Excel)</b><br>เมนู นำเข้า / Template ▾</td><td><code>template_mu_sigma.xlsx</code></td>
         <td>ชีต Info · <b>Data</b> (เตรียมแถวทุกเทสไว้แล้ว Biochemistry 2 level / CBC 3 level, มี dropdown, ช่อง CV monthly list / Methodology / EQA ของเทส) · <b>EQA</b> (เตรียม 6 รอบต่อเทส คำนวณ %Bias และ SDI ให้ใน Excel) · คำแนะนำ · Test list</td>
         <td>คีย์ข้อมูลใน Excel แล้ว <b>Import</b> — แถวที่ Mean และ SD ว่างจะถูกข้ามอัตโนมัติ</td></tr>
-      <tr><td><b>⬇ Template (CSV)</b></td><td><code>template_mu_sigma.csv</code></td>
+      <tr><td><b>⬇ Template (CSV)</b><br>เมนู นำเข้า / Template ▾</td><td><code>template_mu_sigma.csv</code></td>
         <td>ตารางเดียวกับ Template Excel พร้อมคอลัมน์ Hospital, Lab, EQA, Analyzer, S/N</td><td>เหมือนด้านบน แต่เป็น CSV</td></tr>
-      <tr><td><b>⬇ ข้อมูลตัวอย่าง (Excel / CSV)</b></td><td><code>sample_data_mu_sigma.xlsx / .csv</code></td>
+      <tr><td><b>⬇ ไฟล์ตัวอย่าง (Excel / CSV)</b><br>เมนู นำเข้า / Template ▾</td><td><code>sample_data_mu_sigma.xlsx / .csv</code></td>
         <td>ไฟล์ที่กรอกค่า Mean/SD/EQA bias ตัวอย่างครบทุกเทส (Biochemistry 2 level, CBC 3 level) พร้อมข้อมูล รพ./Lab/EQA/Analyzer/S/N ตัวอย่าง — ค่าคงที่ ได้เหมือนเดิมทุกครั้ง</td>
         <td>ทดลอง <b>Import</b> / ดูรูปแบบข้อมูลที่กรอกแล้ว (<b>ค่าสมมติ ห้ามใช้รายงานจริง</b>)</td></tr>
       <tr><td><b>⬇ PNG / ⬇ SVG</b><br>ใต้กราฟแต่ละอัน</td><td>รูป PNG (ความละเอียด 2 เท่า) หรือ SVG (เวกเตอร์)</td>
         <td>กราฟ U%, Sigma, OPSpecs (มีรายชื่อเทสแยกสีทางขวา) และ QGI ของกลุ่มที่เลือก</td><td>ใส่ในเอกสาร / สไลด์ / รายงาน</td></tr>
       <tr><td><b>📄 Export mode (PDF)</b></td><td>ไฟล์ PDF ผ่านหน้าต่างพิมพ์ (Save as PDF)</td>
         <td>รายงานแบบต่างๆ — ดูตารางรายงานด้านล่าง</td><td>รายงานสำหรับส่ง / เก็บเอกสาร</td></tr>
-      <tr><td><b>⬆ Import CSV / Excel</b></td><td>— (นำข้อมูลเข้าเว็บ)</td>
+      <tr><td><b>⬆ Import CSV / Excel</b><br>เมนู นำเข้า / Template ▾</td><td>— (นำข้อมูลเข้าเว็บ)</td>
         <td>รับ <code>.csv</code> และ <code>.xlsx</code> (ไม่รองรับ .xls เก่า) · รับ <b>ไฟล์ “Sigma CBC template” ของแล็บ</b> (ชีต Raw Data + Performance) ได้โดยตรง — อ่าน %CV รายเดือน, ผล EQA รายรอบ, TEa พร้อมที่มา, Analyzer/EQA/IQC Lot · คอลัมน์ที่ต้องมี: <b>Test + (Mean และ SD หรือ CV monthly list)</b> หรือชีต EQA (Test, Lab result, Group mean) · คอลัมน์เสริมที่รู้จัก: Group, Level, EQA bias list (หรือ EQA bias 1–4), u<sub>ref</sub>, u<sub>cal</sub>, k, TEa source, Custom TEa %, Custom TEa source, Hospital, Lab, EQA, Analyzer, S/N · รู้จักชื่อย่อ เช่น Hb, Plt, BUN, ALP, TG</td>
         <td>ติ๊ก “เพิ่มต่อท้าย” ถ้าไม่ต้องการแทนที่ข้อมูลเดิม · เทสที่ไม่รู้จักถูกข้ามและแจ้งชื่อให้ทราบ</td></tr></table></div>
 
@@ -1453,11 +1590,12 @@ function barsSplit(items,opts){
   return`<div class="bars2">${barChart(items.slice(0,h),opts)}${barChart(items.slice(h),opts)}</div>`;
 }
 function pageReport(opts){
+  if(!(opts&&opts.collect))setTimeout(afterShow,0);
   const keepFn=opts&&opts.keep?opts.keep:()=>true;
   const type=opts&&REPORTS.includes(opts.type)?opts.type:(REPORTS.includes(state.reportType)?state.reportType:REPORTS[0]);
   const rv=state.reportView==="test"?"test":"group";
   const portrait=!!(opts&&opts.portrait);
-  const today=new Date().toLocaleDateString("th-TH",{year:"numeric",month:"long",day:"numeric"});
+  const today=new Date().toLocaleDateString(state.ui.era==="ce"?"th-TH-u-ca-gregory":"th-TH",{year:"numeric",month:"long",day:"numeric"});
   const i=state.info;
   const iqcLine=g=>{const q=i.iqc[g],lv=[0,1,2].map(k=>(q.lot[k]||q.exp[k])?`L${k+1}: ${esc(q.lot[k]||"—")}${q.exp[k]?" (Exp "+esc(q.exp[k])+")":""}`:"").filter(Boolean);
     return q.name||lv.length?`<div class="pg-iqc"><b>IQC</b> ${esc(q.name)} ${lv.join(" · ")}</div>`:""};
@@ -1664,6 +1802,7 @@ function exportXlsx(){
   setStatus("Export Excel แล้ว (ชีต: Info, Data, EQA, Uncertainty, Sigma, QGI, Summary) — Info + Data + EQA ใช้ Import กลับได้");
 }
 function setStatus(t){const e=$("status");if(e)e.textContent=t}
+const SKIP_HINT="→ ถ้าเป็นเทสใหม่ ในแถวนั้นให้เลือก TEa source = Custom และใส่ Custom TEa % แล้ว Import อีกครั้ง";
 async function doImport(file){
   try{
     let tables;
@@ -1671,7 +1810,7 @@ async function doImport(file){
     else if(/\.xls$/i.test(file.name))throw new Error("ไฟล์ .xls แบบเก่าไม่รองรับ — บันทึกเป็น .xlsx หรือ .csv ก่อน");
     else tables=[{name:"CSV",rows:IO.parseCsv(await file.text())}];
     const res=IO.importTables(tables,PRESETS,SRC),eqaKeys=Object.keys(res.eqa),eqaN=eqaKeys.reduce((a,k)=>a+res.eqa[k].length,0);
-    if(!res.count&&!eqaKeys.length){setStatus("ไม่พบข้อมูลที่นำเข้าได้ — ไฟล์ต้องมีคอลัมน์ Test + (Mean และ SD หรือ CV monthly list) หรือชีต EQA (Test, Lab result, Group mean)"+(res.skipped.length?` (ไม่รู้จัก: ${res.skipped.slice(0,5).join(", ")})`:""));return}
+    if(!res.count&&!eqaKeys.length){setStatus("ไม่พบข้อมูลที่นำเข้าได้ — ไฟล์ต้องมีคอลัมน์ Test + (Mean และ SD หรือ CV monthly list) หรือชีต EQA (Test, Lab result, Group mean)"+(res.skipped.length?` (ไม่รู้จัก: ${res.skipped.slice(0,5).join(", ")}) ${SKIP_HINT}`:""));return}
     const append=$("appendChk").checked,touched=GROUPS.filter(g=>res.rows[g].length);
     if(!append&&touched.some(g=>state.rows[g].length)&&!confirm(`แทนที่ข้อมูลเดิมของ ${touched.join(" และ ")} ด้วยข้อมูลที่นำเข้า ${res.count} แถว?\n(ยกเลิกแล้วติ๊ก “เพิ่มต่อท้าย” หากต้องการเก็บข้อมูลเดิม)`))return;
     const used=new Set([...GROUPS.flatMap(g=>res.rows[g].map(x=>x.test)),...eqaKeys.map(k=>k.slice(k.indexOf("|")+1))]);
@@ -1691,7 +1830,7 @@ async function doImport(file){
     const d=$("dsName");if(d)d.value=I.dataset||"";
     if(touched.length&&!touched.includes(state.group))state.group=touched[0];
     save();show();
-    setStatus(`นำเข้า ${res.count} แถว${eqaN?` · ผล EQA ${eqaN} รอบ`:""} (${res.used.join(", ")})`+(added.length?` · เพิ่มเทสกำหนดเอง: ${added.map(c=>c.test).join(", ")}`:"")+(res.skipped.length?` · ข้ามเทสที่ไม่รู้จัก: ${res.skipped.slice(0,6).join(", ")}`:"")+(res.empty?` · ข้าม ${res.empty} แถวที่ไม่มีข้อมูล`:""));
+    setStatus(`นำเข้า ${res.count} แถว${eqaN?` · ผล EQA ${eqaN} รอบ`:""} (${res.used.join(", ")})`+(added.length?` · เพิ่มเทสกำหนดเอง: ${added.map(c=>c.test).join(", ")}`:"")+(res.skipped.length?` · ข้ามเทสที่ไม่รู้จัก: ${res.skipped.slice(0,6).join(", ")} ${SKIP_HINT}`:"")+(res.empty?` · ข้าม ${res.empty} แถวที่ไม่มีข้อมูล`:""));
   }catch(e){setStatus("นำเข้าไม่สำเร็จ: "+e.message)}
 }
 function svgData(svg){
@@ -1757,6 +1896,7 @@ function enterExport(){
       <span style="flex:1"></span><span class="note" id="expCount"></span>
       <label>ชื่อไฟล์ PDF <input id="expName" value="${esc(state.info.dataset)}" placeholder="ชื่อชุดข้อมูล" style="width:200px"></label><button class="btn" id="expPrint">🖨 พิมพ์ / Save as PDF</button><button class="btn" id="expExit">✕ ออกจาก Export mode</button></div>
     <div class="exp-row"><label>รูปแบบ <select id="expLayout"><option value="test">รายเทส — 1 parameter / หน้า (ตาราง + กราฟ)</option><option value="group">รวมทุก parameter (ตามกลุ่ม)</option></select></label>
+      <label class="erasel">ปีในรายงาน <select id="expEra"><option value="be">พ.ศ.</option><option value="ce">ค.ศ.</option></select></label>
       <label id="expTypeWrap" style="display:none">ประเภทรายงาน <select id="expType">${REPORTS.map(r=>`<option>${r}</option>`).join("")}</select></label></div>
     <div class="exp-row exp-test-only"><b>ส่วนที่จะพิมพ์ (ติ๊กเลือก)</b>${EXP_PARTS.map(([k,l])=>`<label class="exp-chk"><input type="checkbox" data-p="${k}" checked> ${l}</label>`).join("")}
       <span class="note">ชุดด่วน:</span><button class="btn sm" data-preset="all">ทั้งหมด</button><button class="btn sm" data-preset="unc">เฉพาะ Uncertainty</button><button class="btn sm" data-preset="sigma">Sigma + chart</button><button class="btn sm" data-preset="qgi">เฉพาะ QGI</button></div>
@@ -1773,6 +1913,7 @@ function enterExport(){
   document.querySelectorAll("[data-p]").forEach(c=>c.onchange=()=>{expState.parts[c.dataset.p]=c.checked;expRender()});
   document.querySelectorAll("[data-preset]").forEach(b=>b.onclick=()=>{const on=PRESETS_P[b.dataset.preset];EXP_PARTS.forEach(([k])=>expState.parts[k]=on.includes(k));syncParts();expRender()});
   $("expGroup").onchange=e=>{expState.group=e.target.value;expRender()};
+  $("expEra").value=state.ui.era;$("expEra").onchange=e=>{state.ui.era=e.target.value;save();expRender()};
   $("expLayout").onchange=e=>{expState.layout=e.target.value;expRender()};
   $("expType").onchange=e=>{expState.type=e.target.value;expRender()};
   $("expSig").oninput=e=>{expState.maxSigma=e.target.value;expRender()};
@@ -1797,7 +1938,7 @@ function templateRows(){
 function guideRows(){
   return[["Sheet / Column","คำอธิบาย"],
     ["Info","ข้อมูลทั่วไป: ชื่อชุดข้อมูล (ใช้ตั้งชื่อไฟล์), ช่วงเวลาประเมิน, รพ., Lab, ผู้จัดทำ/อนุมัติ, EQA/Analyzer/S/N/IQC ของแต่ละกลุ่ม และวิธีคำนวณ (Bias method / CV method / Decision basis) และชุดกฎ QC (QC rule set) — กรอกในคอลัมน์ B · ค่าที่ใช้ได้: Bias method = abs | signed · CV method = avg | pooled · Decision basis = min | avg · QC rule set = wg (Westgard Sigma Rules) | old (ตารางเดิม)"],
-    ["Data › Group","Biochemistry หรือ CBC (เว้นว่างได้ ระบบดูจากชื่อ Test)"],["Data › Test","ชื่อเทส เลือกจาก dropdown (ดูชีต Test list) · เทสกำหนดเอง: สร้างในเว็บด้วยปุ่ม + เทสใหม่ (กำหนดเอง) ก่อนดาวน์โหลด template ระบบจะใส่ชื่อไว้ใน dropdown ให้ (TEa source = Custom พร้อม TEa %)"],
+    ["Data › Group","Biochemistry หรือ CBC (เว้นว่างได้ ระบบดูจากชื่อ Test)"],["Data › Test","ชื่อเทส เลือกจาก dropdown (ดูชีต Test list) หรือพิมพ์ชื่อเทสใหม่เองได้ — Excel จะถามยืนยัน ให้กด Yes · เทสใหม่ต้องใส่ Custom TEa % (พร้อมที่มา) ในแถวนั้น และเลือก TEa source = Custom (ถ้าเว้น TEa source ว่าง แต่ใส่ Custom TEa % แล้ว ระบบถือว่าเป็น Custom) ระบบจึงสร้างเป็นเทสกำหนดเองตอน Import · ถ้าเลือกแหล่งอื่น หรือเว้นว่างทั้ง TEa source และ Custom TEa % ชื่อที่ไม่รู้จักจะถูกข้าม หรือชื่อที่ใกล้เคียงเทสเดิมอาจถูกจับคู่กับเทสนั้น · กลุ่มของเทสใหม่ดูจากคอลัมน์ Group (เว้นว่าง = Biochemistry)"],
     ["Data › Level","ชื่อ level ของ QC เช่น L1, L2, L3 — เพิ่ม level ได้โดยคัดลอกแถวแล้วเปลี่ยน Level"],
     ["Data › Mean","ค่าเฉลี่ย IQC ของ level (ถ้าไม่ทราบและมี CV monthly list เว้นว่างได้ — แต่เกณฑ์ TEa หน่วยสัมบูรณ์และ U (abs) ต้องมี Mean)"],
     ["Data › SD","SD ของ IQC (ไม่ต้องกรอกถ้ากรอก CV monthly list)"],
@@ -1808,10 +1949,11 @@ function guideRows(){
     ["Data › Custom TEa % / source","ใส่เมื่อ TEa source = Custom พร้อมที่มา"],["Data › Custom TEa note","หมายเหตุของ Custom TEa (ถ้ามี) เช่น ปีของเอกสาร หรือเหตุผลที่เลือก"],
     ["Data › Methodology / EQA (this test)","ข้อมูลของเทสนั้น (ใส่ที่แถวใดก็ได้ของเทส): Methodology และชื่อโปรแกรม EQA ถ้าต่างจากของกลุ่ม"],
     ["EQA","ผล EQA/PT รายเทสรายรอบ: Test, Trial, Lab result, Group mean, Group SD (ถ้ามี) — ระบบคำนวณ %Bias = (Lab − Group mean)/Group mean × 100 และ SDI · เมื่อเทสมีข้อมูลที่นี่ ใช้แทน EQA bias list (ใช้กับทุก level)"],
-    ["หมายเหตุ","แถวที่ไม่มี Mean, SD และ CV monthly list จะถูกข้ามตอน Import · กรอกเสร็จบันทึกไฟล์แล้วกดปุ่ม ⬆ Import ในเว็บ"],
+    ["หมายเหตุ","แถวที่ไม่มี Mean, SD และ CV monthly list จะถูกข้ามตอน Import · กรอกเสร็จบันทึกไฟล์ แล้วในเว็บเปิดเมนู นำเข้า / Template ▾ กด ⬆ Import"],
     ["ไฟล์ template ของแล็บเดิม","เว็บ Import ไฟล์ “Sigma CBC template” (ชีต Raw Data + Performance) ได้โดยตรง — อ่าน %CV รายเดือน, ผล EQA รายรอบ, TEa และข้อมูลหัวรายงาน (Mean ไม่มีใน template เดิม จึงเว้นว่าง)"]];
 }
-function dvFor(testCount){return[{sqref:"B2:B600",list:`'Test list'!$B$2:$B$${testCount+1}`},{sqref:"K2:K600",list:`"${Object.values(SRC).join(",")}"`},{sqref:"A2:A600",list:'"Biochemistry,CBC"'}]}
+const NEW_TEST_MSG="ใช้ชื่อนี้เป็นเทสใหม่หรือไม่? กด Yes เพื่อใช้ชื่อนี้ (ต้องใส่ Custom TEa % ในแถวนั้น และเลือก TEa source = Custom) หรือกด No เพื่อแก้ชื่อ";
+function dvFor(testCount){return[{sqref:"B2:B600",list:`'Test list'!$B$2:$B$${testCount+1}`,soft:NEW_TEST_MSG},{sqref:"K2:K600",list:`"${Object.values(SRC).join(",")}"`},{sqref:"A2:A600",list:'"Biochemistry,CBC"'}]}
 function infoSheet(I,o){return infoKV(I,o).map(r=>[r[0],r[1],r[2]||""])}
 function customSheet(){return state.customTests.length?[{name:"Custom tests",rows:[["Group","Test","Unit"],...state.customTests.map(c=>[c.group,c.test,c.unit])]}]:[]}
 function buildTemplate(){
@@ -1820,7 +1962,7 @@ function buildTemplate(){
   return IO.makeXlsx([
     {name:"Info",header:false,rows:infoSheet(blankInfo(),{biasMethod:"abs",cvMethod:"avg",decide:"min",rules:"wg"})},
     {name:"Data",rows:[TPL_HEAD,...templateRows()],dv:dvFor(tests.length)},
-    {name:"EQA",rows:[EQA_HEAD,...eqaRows],dv:[{sqref:"B2:B900",list:`'Test list'!$B$2:$B$${tests.length+1}`},{sqref:"A2:A900",list:'"Biochemistry,CBC"'}]},
+    {name:"EQA",rows:[EQA_HEAD,...eqaRows],dv:[{sqref:"B2:B900",list:`'Test list'!$B$2:$B$${tests.length+1}`,soft:NEW_TEST_MSG},{sqref:"A2:A900",list:'"Biochemistry,CBC"'}]},
     {name:"คำแนะนำ",rows:guideRows()},
     ...customSheet(),
     {name:"Test list",rows:[["Group","Test","Unit","CLIA 2025 criterion","Ricos TE %","WSLH criterion"],...tests]}]);
@@ -1850,14 +1992,157 @@ function downloadSample(kind){
     const bytes=IO.makeXlsx([
       {name:"Info",header:false,rows:infoSheet(I,{biasMethod:"abs",cvMethod:"avg",decide:"min",rules:"wg"})},
       {name:"Data",rows:[TPL_HEAD,...rows],dv:dvFor(tests.length)},
-      {name:"EQA",rows:[EQA_HEAD,...eqaRows],dv:[{sqref:"B2:B900",list:`'Test list'!$B$2:$B$${tests.length+1}`},{sqref:"A2:A900",list:'"Biochemistry,CBC"'}]},
+      {name:"EQA",rows:[EQA_HEAD,...eqaRows],dv:[{sqref:"B2:B900",list:`'Test list'!$B$2:$B$${tests.length+1}`,soft:NEW_TEST_MSG},{sqref:"A2:A900",list:'"Biochemistry,CBC"'}]},
       {name:"หมายเหตุ",rows:[["หมายเหตุ"],["ไฟล์นี้เป็นข้อมูลตัวอย่าง (ค่าสมมติ) สำหรับทดลอง Import และดูรูปแบบข้อมูล — ห้ามนำไปใช้รายงานผลจริง"],
-        ["เมื่อ Import ข้อมูลในชีต Info (รพ./Lab/EQA/Analyzer/S/N/IQC/ผู้จัดทำ) ตัวอย่างจะถูกใส่ในกรอบข้อมูลทั่วไปด้วย แก้ไขได้ภายหลัง"],["ต้องการไฟล์เปล่าสำหรับกรอกข้อมูลจริง ให้ใช้ปุ่ม ⬇ Template"]]},
+        ["เมื่อ Import ข้อมูลในชีต Info (รพ./Lab/EQA/Analyzer/S/N/IQC/ผู้จัดทำ) ตัวอย่างจะถูกใส่ในกรอบข้อมูลทั่วไปด้วย แก้ไขได้ภายหลัง"],["ต้องการไฟล์เปล่าสำหรับกรอกข้อมูลจริง ให้ใช้เมนู นำเข้า / Template ▾ → ⬇ Template"]]},
       {name:"Test list",rows:[["Group","Test","Unit","CLIA 2025 criterion","Ricos TE %","WSLH criterion"],...tests]}]);
     download(new Blob([bytes],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}),"sample_data_mu_sigma.xlsx");
   }
   setStatus(`ดาวน์โหลดไฟล์ข้อมูลตัวอย่าง (${kind==="csv"?"CSV":"Excel"}) แล้ว — ใช้ทดลอง Import ได้`);
 }
+/* ---------- V. 2.6 usability additions ---------- */
+const announce=m=>{const e=$("live");if(e){e.textContent="";setTimeout(()=>e.textContent=m,30)}};
+const NUM_RE=/^\s*[-+]?(\d+(\.\d*)?|\.\d+)([eE][-+]?\d+)?\s*$/;
+const isNum=v=>NUM_RE.test(String(v));
+function validateRow(r){
+  const e={},txt=v=>String(v??"").trim();
+  const one=(f,test)=>{const v=txt(r[f]);if(!v)return;if(!isNum(v))e[f]="กรุณากรอกตัวเลข"+(isFinite(parseFloat(v))?` (ระบบอ่านได้แค่ ${parseFloat(v)})`:"");else{const m=test(parseFloat(v));if(m)e[f]=m}};
+  const hasCv=!!txt(r.cvlist);
+  one("mean",x=>x>0?"":"Mean ต้องมากกว่า 0");
+  one("sd",x=>x<0?"SD ต้องไม่ติดลบ":(x===0&&!hasCv?"SD เป็น 0 คำนวณ Sigma ไม่ได้":""));
+  one("uref",x=>x<0?"u_ref ต้องไม่ติดลบ":"");one("ucal",x=>x<0?"u_cal ต้องไม่ติดลบ":"");one("k",x=>x>0?"":"k ต้องมากกว่า 0");
+  if(r.src===SRC.CUSTOM)one("custom",x=>x>0?"":"TEa % ต้องมากกว่า 0");
+  const list=(f,neg)=>{const bad=txt(r[f]).split(/[,;\s]+/).filter(Boolean).filter(v=>!isNum(v)||(neg&&parseFloat(v)<0));if(bad.length)e[f]=`ค่าใช้ไม่ได้: ${bad.slice(0,3).join(", ")}${neg?" (ต้องเป็นตัวเลขไม่ติดลบ)":" (ต้องเป็นตัวเลข)"}`};
+  list("cvlist",true);list("bias",false);
+  return e;
+}
+function whyExcluded(r){
+  const c=calc(r),e=validateRow(r);
+  if(!c){const bad=["mean","sd","cvlist"].map(k=>e[k]).filter(Boolean);return{type:"calc",msg:bad.join(" · ")||"ยังไม่ได้กรอก Mean และ SD (หรือ %CV รายเดือน)"}}
+  if(c.sigma==null)return{type:"tea",msg:!(c.tea>0)?"ไม่มี TEa":"CV เป็น 0"};
+  return null;
+}
+const FIELD_TH={test:"Test",level:"Level",mean:"Mean",sd:"SD",cvlist:"%CV รายเดือน",bias:"EQA bias %",uref:"u_ref %",ucal:"u_cal %",k:"k",src:"TEa source",custom:"Custom TEa %",csrc:"แหล่งที่มาของ Custom TEa",cnote:"หมายเหตุ Custom TEa"};
+function decorateRow(tr,kind,r,c){
+  const errs=validateRow(r);
+  tr.querySelectorAll("[data-f]").forEach(el=>{
+    const f=el.dataset.f;el.setAttribute("aria-label",`${FIELD_TH[f]||f} สำหรับ ${r.test} ${r.level}`);
+    if(el.tagName==="SELECT")return;
+    const td=el.closest("td"),m=errs[f],id=`verr-${tr.dataset.i}-${f}`;let box=td.querySelector(`.verr[data-for="${f}"]`);
+    if(m){el.setAttribute("aria-invalid","true");el.setAttribute("aria-describedby",id);el.title=m;
+      if(!box){box=document.createElement("small");box.className="verr";box.dataset.for=f;box.id=id;td.appendChild(box)}
+      if(box.textContent!=="⚠ "+m){box.textContent="⚠ "+m;announce(`${r.test} ${r.level}: ${m}`)}}
+    else{if(el.getAttribute("aria-invalid")){el.removeAttribute("aria-invalid");el.removeAttribute("aria-describedby");el.removeAttribute("title")}if(box)box.remove()}
+  });
+  tr.querySelectorAll("[data-add],[data-del]").forEach(b=>b.setAttribute("aria-label",(b.hasAttribute("data-add")?"เพิ่ม level ของ ":"ลบแถว ")+r.test+" "+r.level));
+  const cell=tr.cells[0].querySelector(".tcell")||tr.cells[0];let badge=cell.querySelector(".teabadge");
+  const noTea=kind==="unc"&&c&&!(c.tea>0);
+  if(noTea&&!badge){badge=document.createElement("button");badge.type="button";badge.className="teabadge";cell.appendChild(badge);badge.onclick=()=>goSigmaRow(+tr.dataset.i)}
+  if(badge){if(!noTea)badge.remove();else badge.textContent="TEa?";badge.title="ไม่มี TEa — กดเพื่อตั้งค่าในหน้า Key-in Sigma";badge.setAttribute("aria-label",badge.title)}
+}
+function flashRow(i){
+  const tr=document.querySelector(`#view tr[data-i="${i}"]`);if(!tr)return;
+  tr.classList.add("flash");tr.scrollIntoView({block:"center"});setTimeout(()=>tr.classList.remove("flash"),2500);
+}
+function goSigmaRow(i){
+  finder.q="";finder.f="all";state.tab="Key-in Sigma";save();show();
+  const tr=document.querySelector(`#view tr[data-i="${i}"]`);if(!tr)return;
+  flashRow(i);const s=tr.querySelector('[data-f="src"]');if(s){const w=$("keyinWrap");w.scrollLeft+=s.getBoundingClientRect().left-w.getBoundingClientRect().left-w.clientWidth/2;s.focus({preventScroll:true})}
+}
+function goKeyinRow(i){finder.q="";finder.f="all";state.tab="Key-in Uncertainty";save();show();flashRow(i)}
+function goEqa(test){
+  const k=eqaKey(state.group,test);finder.q="";eqaOpen.add(k);state.tab="Key-in EQA";save();show();
+  const d=[...document.querySelectorAll(".eqa-test")].find(x=>x.dataset.k===k);if(d){d.scrollIntoView({block:"start"});d.querySelector("summary").focus({preventScroll:true})}
+}
+/* search / filter */
+const finder={q:"",f:"all"};
+function findBar(isU){
+  const opt=(v,l)=>`<option value="${v}" ${finder.f===v?"selected":""}>${l}</option>`;
+  const hiddenSet=state.rows[state.group].some(x=>(num(x.uref)||0)!==0||(num(x.ucal)||0)!==0||(String(x.k??"")!==""&&num(x.k)!==2));
+  return`<div class="bar findbar"><input id="rowFind" type="search" placeholder="🔍 ค้นหาชื่อเทส" aria-label="ค้นหาชื่อเทส" value="${esc(finder.q)}">
+    <select id="rowFilter" aria-label="กรองแถว">${opt("all","ทุกแถว")}${opt("low","Sigma < 4 (Marginal / Unacceptable)")}${opt("notea","ไม่มี TEa")}${opt("bad","ยังคำนวณไม่ได้ / ค่าผิด")}</select>
+    <span class="note" id="findCount" aria-live="polite"></span><span style="flex:1"></span>
+    <button type="button" class="btn sm" id="advBtn" aria-pressed="${!state.ui.compact}">${state.ui.compact?"▸ แสดงคอลัมน์ขั้นสูง":"▾ ซ่อนคอลัมน์ขั้นสูง"}</button>
+    ${isU&&state.ui.compact&&hiddenSet?'<span class="note" style="color:var(--warn);font-weight:700">⚠ มีค่า u_ref / u_cal / k ที่ไม่ใช่ค่าเริ่มต้นในคอลัมน์ที่ซ่อน</span>':""}</div>`;
+}
+const ADV_COLS={unc:["RMS bias %","u_ref %","u_cal %","k","u_c %"],sig:["CLIA criterion (TV ±)","Ricos TE %"]};
+function applyFilter(){
+  const trs=[...document.querySelectorAll("#view tr[data-i]")];if(!$("rowFind"))return;
+  const q=finder.q.trim().toLowerCase();let n=0;
+  trs.forEach(tr=>{
+    const r=state.rows[state.group][+tr.dataset.i],c=calc(r);let ok=!q||r.test.toLowerCase().includes(q);
+    if(ok&&finder.f==="low")ok=!!(c&&c.sigma!=null&&c.sigma<4);
+    if(ok&&finder.f==="notea")ok=!!(c&&!(c.tea>0));
+    if(ok&&finder.f==="bad")ok=!c||Object.keys(validateRow(r)).length>0;
+    tr.hidden=!ok;if(ok)n++;
+  });
+  $("findCount").textContent=`แสดง ${n} / ${trs.length} แถว`;
+}
+function enhanceKeyin(kind){
+  const wrap=$("keyinWrap");if(!wrap)return;
+  const ths=[...wrap.querySelectorAll("tr:first-child th")];
+  const SHORT={"TEa source (Custom: TEa % · แหล่งที่มา · หมายเหตุ)":"TEa source","%CV รายเดือน (comma)":"%CV รายเดือน","EQA bias % (จาก Key-in EQA หรือกรอกเอง)":"EQA bias %"};
+  if(state.ui.compact)ADV_COLS[kind].forEach(name=>{const j=ths.findIndex(th=>th.textContent.replace(" ⓘ","")===name);if(j>=0)wrap.querySelectorAll("tr").forEach(tr=>tr.cells[j]&&tr.cells[j].classList.add("adv-hidden"))});
+  ths.forEach(th=>{if(SHORT[th.textContent])th.textContent=SHORT[th.textContent];th.setAttribute("scope","col")});
+  if(ths.at(-1)){ths.at(-1).textContent="+L ✕";ths.at(-1).setAttribute("aria-label","การจัดการแถว: เพิ่ม level / ลบแถว")}
+  if(kind==="sig")wrap.querySelectorAll("tr[data-i]").forEach(tr=>{const r=state.rows[state.group][+tr.dataset.i],p=byName(r.test),s=tr.querySelector('[data-f="src"]');if(s&&!p.custom)s.title=`CLIA: ${p.clia_pct||p.clia_abs?p.clia_text:"ไม่มีเกณฑ์"} | Ricos TE: ${p.ric.TE||"—"} | WSLH: ${p.wslh?p.wslh.text:"ไม่มีเกณฑ์"}`});
+  const setW=()=>{const td=wrap.querySelector("tr:first-child th");if(td&&td.offsetWidth)wrap.style.setProperty("--c1w",td.offsetWidth+"px")};setW();requestAnimationFrame(setW);
+  $("rowFind").oninput=e=>{finder.q=e.target.value;applyFilter()};
+  $("rowFilter").onchange=e=>{finder.f=e.target.value;applyFilter()};
+  $("advBtn").onclick=()=>{state.ui.compact=!state.ui.compact;save();pageKeyin(kind);$("advBtn").focus()};
+  const hb=$("helpBox");if(hb)hb.addEventListener("toggle",()=>{state.ui.helpOpen=hb.open;save()});
+  wrap.querySelectorAll('input[data-f]').forEach(el=>{
+    const f=el.dataset.f;
+    if(f==="cvlist"||f==="bias")el.addEventListener("paste",e=>{
+      const raw=(e.clipboardData||window.clipboardData).getData("text");if(!/[\n\r\t]/.test(raw))return;
+      e.preventDefault();const vals=raw.split(/[\n\r\t]+/).map(x=>x.trim().replace(/%$/,"")).filter(Boolean).join(", ");
+      const a=el.selectionStart??el.value.length,b=el.selectionEnd??a,head=el.value.slice(0,a),tail=el.value.slice(b);
+      el.value=head+(head&&!/[,\s]$/.test(head)?", ":"")+vals+(tail&&!/^[,\s]/.test(tail)?", ":"")+tail;
+      el.dispatchEvent(new Event("input",{bubbles:true}));setStatus(`วางค่าลงช่อง ${FIELD_TH[f]} แล้ว`)});
+    if(f!=="csrc"&&f!=="test")el.addEventListener("keydown",e=>{
+      const dir=e.key==="ArrowDown"||(e.key==="Enter"&&!e.shiftKey)?1:e.key==="ArrowUp"||(e.key==="Enter"&&e.shiftKey)?-1:0;
+      if(!dir||e.isComposing)return;e.preventDefault();
+      let tr=el.closest("tr");
+      while((tr=dir>0?tr.nextElementSibling:tr.previousElementSibling)){if(tr.hidden)continue;const nx=tr.querySelector(`input[data-f="${f}"]`);if(nx){nx.focus();nx.select();return}}});
+  });
+  applyFilter();
+}
+/* which levels are missing from a summary, and why */
+function exclusionBox(needSigma){
+  const rows=state.rows[state.group],list=[];
+  rows.forEach((r,i)=>{const w=whyExcluded(r);if(w&&(needSigma||w.type==="calc"))list.push({r,i,w})});
+  if(!list.length)return"";
+  return`<details class="excl"><summary><b>⚠ ไม่ได้นับ ${list.length} จาก ${rows.length} level</b> ในสรุปนี้ — กดเพื่อดูเหตุผล</summary><ul>${list.map(x=>`<li>${esc(x.r.test)} ${esc(x.r.level)} — ${esc(x.w.msg)} <button type="button" data-fix="${x.i}" data-type="${x.w.type}">แก้ไข →</button></li>`).join("")}</ul></details>`;
+}
+function afterShow(){
+  if(["Uncertainty","Sigma & OPSpecs","QGI"].includes(state.tab)&&!document.querySelector("#view .excl")){
+    $("view").insertAdjacentHTML("afterbegin",exclusionBox(state.tab!=="Uncertainty"));
+    document.querySelectorAll("[data-fix]").forEach(b=>b.onclick=()=>b.dataset.type==="tea"?goSigmaRow(+b.dataset.fix):goKeyinRow(+b.dataset.fix));
+    document.querySelectorAll("#view .wrap").forEach(w=>{const h=[...w.querySelectorAll("tr:first-child th")].map(x=>x.textContent);if(h[0]==="Test"&&h[1]==="Level"){w.classList.add("stick");const s=()=>w.style.setProperty("--c1w",w.querySelector("th").offsetWidth+"px");s();requestAnimationFrame(s)}});
+  }
+  if(state.tab==="Key-in EQA"&&$("eqaFind")){
+    const run=()=>{const q=finder.q.trim().toLowerCase();document.querySelectorAll(".eqa-test").forEach(d=>d.hidden=!!q&&!d.querySelector("summary b").textContent.toLowerCase().includes(q))};
+    $("eqaFind").oninput=e=>{finder.q=e.target.value;run()};run();
+    document.querySelectorAll(".eqa-test").forEach(d=>{const n=d.querySelector("summary b").textContent;d.querySelectorAll("tr[data-i]").forEach(tr=>tr.querySelectorAll("[data-e]").forEach(el=>{
+      el.setAttribute("aria-label",`${({t:"รอบ",lab:"Lab result",gm:"Group mean",gsd:"Group SD"})[el.dataset.e]} ของ ${n} แถว ${+tr.dataset.i+1}`);
+      if(el.dataset.e==="t")return;const chk=()=>el.value.trim()&&!isNum(el.value)?(el.setAttribute("aria-invalid","true"),el.title="กรุณากรอกตัวเลข"):(el.removeAttribute("aria-invalid"),el.removeAttribute("title"));el.addEventListener("input",chk);chk()}))});
+  }
+  if(state.tab==="Report"&&!$("repEra")){
+    $("view").insertAdjacentHTML("afterbegin",`<div class="bar erasel"><label>ปีในรายงาน <select id="repEra"><option value="be">พ.ศ.</option><option value="ce">ค.ศ.</option></select></label></div>`);
+    $("repEra").value=state.ui.era;$("repEra").onchange=e=>{state.ui.era=e.target.value;save();show()};
+  }
+}
+/* undo for destructive actions */
+let toastTimer=null;
+function offerUndo(msg){
+  const snap=JSON.stringify({rows:state.rows,eqa:state.eqa,meta:state.meta,customTests:state.customTests});
+  $("toastMsg").textContent=msg;$("toast").hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").hidden=true,12000);
+  $("toastUndo").onclick=()=>{Object.assign(state,JSON.parse(snap));syncCustom();save();$("toast").hidden=true;show();setStatus("กู้ข้อมูลคืนแล้ว")};
+}
+/* toolbar menus close on outside click, Escape, or after choosing */
+document.addEventListener("click",e=>document.querySelectorAll("details.menu[open]").forEach(m=>{if(!m.contains(e.target)||e.target.closest(".pop .btn"))m.open=false}));
+document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll("details.menu[open]").forEach(m=>{m.open=false;m.querySelector("summary").focus()})});
+
 function initTools(){
   {const d=$("dsName");d.value=state.info.dataset||"";d.addEventListener("input",()=>{state.info.dataset=d.value;save();const e=$("inDs");if(e)e.value=d.value;const x=$("expName");if(x)x.value=d.value;infoBar()})}
   $("btnSmpX").onclick=()=>downloadSample("xlsx");$("btnSmpC").onclick=()=>downloadSample("csv");
