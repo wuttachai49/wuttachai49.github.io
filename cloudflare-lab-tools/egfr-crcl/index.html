@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>eGFR &amp; Creatinine Clearance Calculator</title>
+<style>
+  :root{
+    --card:#fff; --ink:#221b29; --muted:#665f70;
+    --cherry:#8a1c3b; --cherry-d:#5a0f26;
+    /* default = eGFR (light purple) */
+    --bg:#f1edf7; --line:#ddd5ea;
+    --brand:#6a4c9c; --brand-d:#45296f; --brand-ink:#fff;
+    --soft:#e4daf3; --soft-ink:#3b2466;
+    --g1:#2e9e5b; --g2:#8bc34a; --g3a:#e6b800; --g3b:#f08c1a; --g4:#e0502d; --g5:#b3202a;
+  }
+  body[data-tab=peds]{ /* paediatric eGFR (muted teal) */
+    --bg:#e9f2f0; --line:#cfe0dc;
+    --brand:#2f7f78; --brand-d:#1d514c; --brand-ink:#fff;
+    --soft:#cfe6e2; --soft-ink:#173f3b;
+  }
+  body[data-tab=crcl]{ /* Creatinine clearance (light mustard) */
+    --bg:#f8f1db; --line:#e6dbb6;
+    --brand:#d1a02a; --brand-d:#7a5a05; --brand-ink:#2b2000;
+    --soft:#f1e0a3; --soft-ink:#4a3600;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Sarabun","Noto Sans Thai",-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;transition:background .25s}
+  header{background:linear-gradient(135deg,var(--cherry),var(--cherry-d));color:#fff;padding:22px 16px;border-bottom:4px solid #3d0a1a}
+  header .wrap{max-width:1000px;margin:auto;padding:0 16px}
+  header h1{margin:0;font-size:1.5rem}
+  header p{margin:4px 0 0;opacity:.9;font-size:.95rem}
+  main{max-width:1000px;margin:18px auto;padding:0 16px 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+  @media(max-width:820px){main{grid-template-columns:1fr}.tabs{gap:6px}.tabs button{padding:8px 8px}.tabs button b{font-size:.9rem}.tabs button small{font-size:.68rem}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;box-shadow:0 6px 22px rgba(60,40,90,.07)}
+  .card.inputs,.card.result{border-top:4px solid var(--brand)}
+  .card h2{margin:0 0 12px;font-size:1.05rem;color:var(--brand-d)}
+  label{display:block;font-size:.9rem;font-weight:600;color:var(--ink);margin:14px 0 6px}
+  input[type=number],select{width:100%;padding:11px 13px;border:1.5px solid var(--line);border-radius:10px;font:inherit;background:#fff;transition:box-shadow .15s,border-color .15s}
+  input::placeholder{color:#b3adbb}
+  input:focus,select:focus{outline:0;border-color:var(--brand);box-shadow:0 0 0 4px var(--soft)}
+  .row{display:flex;gap:10px}.row>*{flex:1}
+  .seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+  .seg label{margin:0;flex:1;text-align:center;padding:9px;cursor:pointer;color:var(--ink);font-size:.95rem}
+  .seg input{display:none}
+  .seg input:checked+span{background:var(--brand);color:var(--brand-ink)}
+  .seg span{display:block;padding:9px;margin:-9px}
+  button{margin-top:16px;width:100%;padding:12px;border:0;border-radius:10px;background:var(--brand);color:var(--brand-ink);font:inherit;font-weight:600;font-size:1rem;cursor:pointer}
+  button:hover{background:var(--brand-d);color:#fff}
+  button.ghost{background:#eef2f6;color:var(--ink);margin-top:8px;font-weight:500}
+  .err{color:#b3202a;font-size:.85rem;margin-top:8px;min-height:1.2em}
+  .hint{font-size:.8rem;color:var(--muted);margin-top:6px}
+  .big{display:flex;align-items:center;gap:16px;padding:14px;border-radius:12px;color:#fff;margin-bottom:12px}
+  .big .num{font-size:2.6rem;font-weight:700;line-height:1}
+  .big .unit{font-size:.8rem;opacity:.9}
+  .big .stage{font-size:1.05rem;font-weight:600}
+  .big .sub{font-size:.88rem;opacity:.95}
+  table{width:100%;border-collapse:collapse;font-size:.9rem}
+  th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left}
+  th{color:var(--muted);font-weight:600;font-size:.8rem}
+  td.v{font-variant-numeric:tabular-nums;text-align:right;font-weight:600}
+  tr.primary td{background:var(--soft)}
+  .tag{font-size:.7rem;background:var(--brand-d);color:#fff;border-radius:6px;padding:1px 6px;margin-left:6px}
+  .stagegrid{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:6px}
+  .stagegrid div{font-size:.72rem;text-align:center;padding:6px 2px;border-radius:6px;color:#fff;opacity:.35}
+  .stagegrid div.on{opacity:1;outline:3px solid #1b2733;outline-offset:1px}
+  .heat{display:grid;grid-template-columns:90px repeat(3,1fr);gap:3px;font-size:.78rem;margin-top:8px}
+  .heat div{padding:6px 4px;text-align:center;border-radius:5px}
+  .heat .h{background:none;color:var(--muted);font-weight:600}
+  .heat .cell{color:#fff;font-weight:600;opacity:.4}
+  .heat .cell.on{opacity:1;outline:3px solid #1b2733}
+  .r0{background:var(--g1)}.r1{background:#d4a800}.r2{background:var(--g3b)}.r3{background:var(--g5)}
+  .note{font-size:.8rem;color:var(--muted);margin-top:10px}
+  .empty{color:var(--muted);text-align:center;padding:30px 10px}
+  .full{grid-column:1/-1}
+  main[hidden]{display:none}
+  header h1{font-size:1.6rem}
+  .h1sub{opacity:.92;font-size:1rem;margin-top:2px}
+  .tabs{max-width:1000px;margin:20px auto 0;padding:0 16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  .tabs button{margin:0;width:100%;padding:10px 12px;background:#fff;color:var(--ink);border:2px solid var(--line);border-radius:12px;text-align:left;line-height:1.25}
+  .tabs button b{display:block;font-size:1.05rem}
+  .tabs button small{display:block;font-weight:400;font-size:.78rem;color:var(--muted);margin-top:2px}
+  #t-egfr{background:#e4daf3;border-color:#cbbbe8;color:#3b2466}
+  #t-peds{background:#cfe6e2;border-color:#a9d0ca;color:#173f3b}
+  #t-peds small{color:#4d7a74}
+  #t-peds[aria-selected=true]{border-color:#2f7f78;box-shadow:0 3px 0 #2f7f78}
+  #t-crcl{background:#f1e0a3;border-color:#e0c970;color:#4a3600}
+  #t-egfr small{color:#6a5a8c}#t-crcl small{color:#7a6420}
+  .tabs button[aria-selected=false]{opacity:.62}
+  .tabs button[aria-selected=false]:hover{opacity:.9}
+  #t-egfr[aria-selected=true]{border-color:#6a4c9c;box-shadow:0 3px 0 #6a4c9c}
+  #t-crcl[aria-selected=true]{border-color:#c99a1e;box-shadow:0 3px 0 #c99a1e}
+  .step{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.05rem;color:var(--brand-d);margin:26px 0 2px;padding-top:20px;border-top:1px dashed var(--line)}
+  .step:first-child{margin-top:0;padding-top:0;border-top:0}
+  .step .n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--brand);color:var(--brand-ink);font-size:.82rem}
+  .step.opt .n{background:#8a96a3}
+  .step small{font-weight:400;color:var(--muted)}
+  .req{color:#b3202a}
+  #tab-crcl[data-mode=cg] .m-urine{display:none}
+  #tab-crcl[data-mode=urine] .m-cg{display:none}
+  .seg small{display:block;font-weight:400;font-size:.72rem;opacity:.85}
+  .seg span:has(small){line-height:1.25}
+  .btns{display:flex;gap:10px;margin-top:24px}
+  .btns button:not(.ghost){padding:14px;box-shadow:0 4px 12px rgba(60,40,90,.18)}
+  .btns button{margin:0}
+  .btns button.ghost{flex:0 0 34%}
+  .result{align-self:start}
+  @media(min-width:821px){.result{position:sticky;top:12px}}
+  .result .empty{display:grid;place-items:center;gap:6px;min-height:280px;border:2px dashed var(--line);border-radius:12px;padding:30px 16px;color:var(--muted)}
+  .empty .ghost{font-size:3.4rem;font-weight:700;line-height:1;color:var(--soft);letter-spacing:.04em}
+  footer{max-width:1000px;margin:0 auto 40px;padding:0 16px;font-size:.85rem;color:var(--muted)}
+  footer h2{font-size:1rem;color:var(--brand-d);margin:0 0 6px}
+  footer p{margin:0 0 6px}footer ul{margin:0;padding-left:20px}
+  footer a{color:var(--brand-d)}
+  .credit{margin-top:26px;padding-top:14px;border-top:1px solid var(--line);text-align:center;font-family:"SF Mono","JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;color:#0e9f78}
+  .credit .by{display:block;font-weight:700;font-size:.95rem;letter-spacing:.22em;text-transform:uppercase;text-shadow:0 0 14px rgba(14,159,120,.25)}
+  .credit .ver{display:block;font-size:.75rem;letter-spacing:.14em;margin-top:3px;color:#8a8f98}
+  main{padding-bottom:20px}
+  details summary{cursor:pointer;font-weight:600;color:var(--brand-d)}
+  details ul{margin:8px 0 0;padding-left:20px;font-size:.85rem;color:var(--muted)}
+  code{background:#eef2f6;padding:1px 5px;border-radius:4px;font-size:.82rem}
+</style>
+</head>
+<body data-tab="egfr">
+<header><div class="wrap">
+  <h1>eGFR &amp; Creatinine Clearance Calculator</h1>
+  <div class="h1sub">เครื่องคำนวณอัตราการกรองของไตและการกวาดล้างครีอะตินีน</div>
+  <p id="hdrSub"></p>
+</div></header>
+
+<nav class="tabs" role="tablist">
+  <button role="tab" id="t-egfr" aria-selected="true" data-tab="egfr"><b>eGFR</b><small>ผู้ใหญ่ ≥ 18 ปี · จัดระยะ CKD</small></button>
+  <button role="tab" id="t-peds" aria-selected="false" data-tab="peds"><b>eGFR เด็ก</b><small>อายุ 1–17 ปี · Schwartz / CKiD U25</small></button>
+  <button role="tab" id="t-crcl" aria-selected="false" data-tab="crcl"><b>Creatinine Clearance</b><small>Cockcroft-Gault · ปัสสาวะ 24 ชม.</small></button>
+</nav>
+
+<!-- ================= eGFR ================= -->
+<main id="tab-egfr">
+  <section class="card inputs">
+    <div class="step"><span class="n">1</span>ข้อมูลผู้ป่วย</div>
+    <label>เพศ <span class="req">*</span></label>
+    <div class="seg">
+      <label><input type="radio" name="sex" value="M" checked><span>ชาย</span></label>
+      <label><input type="radio" name="sex" value="F"><span>หญิง</span></label>
+    </div>
+    <label for="age">อายุ (ปี) <span class="req">*</span></label>
+    <input id="age" type="number" min="18" max="120" step="1" inputmode="numeric" placeholder="เช่น 60">
+
+    <div class="step"><span class="n">2</span>ผลเลือด</div>
+    <div class="row">
+      <div style="flex:1.6">
+        <label for="scr">Serum creatinine (<span id="unitLbl">mg/dL</span>) <span class="req">*</span></label>
+        <input id="scr" type="number" min="0" step="0.01" inputmode="decimal" placeholder="เช่น 1.2">
+      </div>
+      <div>
+        <label for="unit">หน่วย</label>
+        <select id="unit"><option value="mg">mg/dL</option><option value="umol">µmol/L</option></select>
+      </div>
+    </div>
+    <div class="hint">ควรเป็นค่า IDMS-traceable (มาตรฐานของแล็บส่วนใหญ่)</div>
+
+    <div class="step opt"><span class="n">3</span>ข้อมูลเสริม <small>(ไม่บังคับ)</small></div>
+    <label for="acr">Albuminuria (UACR) — เพื่อดูความเสี่ยงและความถี่การติดตาม</label>
+    <select id="acr">
+      <option value="">ไม่ระบุ</option>
+      <option value="0">A1: UACR &lt; 30 mg/g</option>
+      <option value="1">A2: UACR 30–300 mg/g</option>
+      <option value="2">A3: UACR &gt; 300 mg/g</option>
+    </select>
+    <div class="row">
+      <div><label for="wt">น้ำหนัก (kg)</label><input id="wt" type="number" min="1" step="0.1" inputmode="decimal"></div>
+      <div><label for="ht">ส่วนสูง (cm)</label><input id="ht" type="number" min="50" step="0.1" inputmode="decimal"></div>
+    </div>
+    <div class="hint">ใส่น้ำหนัก/ส่วนสูงเพื่อดู Cockcroft-Gault และค่า eGFR แบบไม่ปรับ BSA</div>
+    <label for="primary">สูตรที่ใช้จัดระยะ</label>
+    <select id="primary">
+      <option value="ckdepi09">CKD-EPI 2009 (ไม่ใส่ race coefficient) — ตาม [1]</option>
+      <option value="mdrd">MDRD (186) — ตาม [1]</option>
+      <option value="thai">Thai eGFR equation (Praditpornsilpa 2012)</option>
+      <option value="ckdepi21">CKD-EPI 2021 (race-free)</option>
+    </select>
+
+    <div class="btns">
+      <button id="calc">คำนวณ eGFR</button>
+      <button id="reset" class="ghost" type="button">ล้างข้อมูล</button>
+    </div>
+    <div class="err" id="err" role="alert"></div>
+  </section>
+
+  <section class="card result" id="out" aria-live="polite">
+    <div class="empty"><div class="ghost">––.–</div><div>กรอกข้อมูลแล้วกด “คำนวณ eGFR”</div></div>
+  </section>
+
+  <section class="card full">
+    <details>
+      <summary>สูตรและข้อควรระวัง (eGFR)</summary>
+      <ul>
+        <li><b>CKD-EPI 2009 [1]:</b> <code>(ชาย 141 / หญิง 144) × min(Scr/κ,1)^α × max(Scr/κ,1)^−1.209 × 0.993^อายุ</code>; κ = 0.7 (หญิง) / 0.9 (ชาย); α = −0.329 (หญิง) / −0.411 (ชาย)</li>
+        <li><b>MDRD [1]:</b> <code>186 × Scr^−1.154 × อายุ^−0.203 × 0.742 (หญิง)</code></li>
+        <li><b>Thai eGFR:</b> <code>375.5 × Scr^−0.848 × อายุ^−0.364 × 0.712 (หญิง)</code> (Praditpornsilpa K, et al. Nephrol Dial Transplant 2012)</li>
+        <li><b>CKD-EPI 2021:</b> <code>142 × min(Scr/κ,1)^α × max(Scr/κ,1)^−1.200 × 0.9938^อายุ × 1.012 (หญิง)</code>; α = −0.241 (หญิง) / −0.302 (ชาย)</li>
+        <li>ใช้ได้กับผู้ใหญ่ ≥ 18 ปี ที่ creatinine <b>คงที่</b> — ไม่เหมาะกับ AKI, ตั้งครรภ์, ผู้ป่วยล้างไต, กล้ามเนื้อผิดปกติมาก/ทุพโภชนาการรุนแรง/อ้วนมาก, ผู้ที่กินอาหารเสริม creatine หรือโปรตีนสูงมาก ควรพิจารณา cystatin C หรือวัด GFR โดยตรง</li>
+        <li>การวินิจฉัย CKD ต้องมีความผิดปกติ ≥ 3 เดือน</li>
+      </ul>
+    </details>
+  </section>
+</main>
+
+<!-- ================= Paediatric eGFR ================= -->
+<main id="tab-peds" hidden>
+  <section class="card inputs">
+    <div class="step"><span class="n">1</span>ข้อมูลผู้ป่วยเด็ก</div>
+    <label>เพศ <span class="req">*</span></label>
+    <div class="seg">
+      <label><input type="radio" name="psex" value="M" checked><span>ชาย</span></label>
+      <label><input type="radio" name="psex" value="F"><span>หญิง</span></label>
+    </div>
+    <div class="row">
+      <div><label for="p_age">อายุ (ปี) <span class="req">*</span></label><input id="p_age" type="number" min="1" max="17.99" step="0.1" inputmode="decimal" placeholder="เช่น 10 หรือ 7.5"></div>
+      <div><label for="p_ht">ส่วนสูง (cm) <span class="req">*</span></label><input id="p_ht" type="number" min="40" max="220" step="0.1" inputmode="decimal" placeholder="เช่น 140"></div>
+    </div>
+    <div class="hint">สูตรเด็กใช้ <b>ส่วนสูง</b> แทนน้ำหนัก เพราะสัมพันธ์กับมวลกล้ามเนื้อและขนาดตัวมากกว่า</div>
+
+    <div class="step"><span class="n">2</span>ผลเลือด</div>
+    <div class="row">
+      <div style="flex:1.6">
+        <label for="p_scr">Serum creatinine (<span id="p_unitLbl">mg/dL</span>) <span class="req">*</span></label>
+        <input id="p_scr" type="number" min="0" step="0.01" inputmode="decimal" placeholder="เช่น 0.6">
+      </div>
+      <div>
+        <label for="p_unit">หน่วย</label>
+        <select id="p_unit"><option value="mg">mg/dL</option><option value="umol">µmol/L</option></select>
+      </div>
+    </div>
+
+    <div class="step opt"><span class="n">3</span>ตัวเลือก <small>(ไม่บังคับ)</small></div>
+    <label for="p_primary">สูตรที่ใช้จัดระยะ</label>
+    <select id="p_primary">
+      <option value="schwartz">Bedside Schwartz 2009</option>
+      <option value="u25">CKiD U25 (creatinine)</option>
+    </select>
+
+    <div class="btns">
+      <button id="p_calc">คำนวณ eGFR เด็ก</button>
+      <button id="p_reset" class="ghost" type="button">ล้างข้อมูล</button>
+    </div>
+    <div class="err" id="p_err" role="alert"></div>
+  </section>
+
+  <section class="card result" id="p_out" aria-live="polite">
+    <div class="empty"><div class="ghost">––.–</div><div>กรอกข้อมูลแล้วกด “คำนวณ eGFR เด็ก”</div></div>
+  </section>
+
+  <section class="card full">
+    <details>
+      <summary>สูตรและข้อควรระวัง (eGFR เด็ก)</summary>
+      <ul>
+        <li><b>Bedside Schwartz 2009 [2]:</b> <code>eGFR = 0.413 × ส่วนสูง (cm) / Scr (mg/dL)</code> หน่วย mL/min/1.73 m² · ข้อมูลที่ใช้: ส่วนสูงและ Scr (ไม่ใช้อายุ/เพศ)</li>
+        <li><b>CKiD U25 (creatinine) [3]:</b> <code>eGFR = K × ส่วนสูง (m) / Scr (mg/dL)</code> โดย K ขึ้นกับเพศและอายุ:
+          ชาย 1–&lt;12 ปี = 39.0 × 1.008^(อายุ−12), 12–&lt;18 ปี = 39.0 × 1.045^(อายุ−12) ·
+          หญิง 1–&lt;12 ปี = 36.1 × 1.008^(อายุ−12), 12–&lt;18 ปี = 36.1 × 1.023^(อายุ−12)</li>
+        <li>Bedside Schwartz ตรวจสอบในเด็กอายุ 1–16 ปีที่เป็น CKD · U25 ครอบคลุมอายุ 1–&lt;25 ปี · ทั้งสองสูตรยังไม่รองรับทารก &lt; 1 ปี</li>
+        <li>เกณฑ์ระยะ G1–G5 ของ KDIGO ใช้กับเด็กอายุ ≥ 2 ปี; GFR ปกติของเด็กเล็กต่ำกว่าผู้ใหญ่ จึงแปลผลระยะในเด็กเล็กด้วยความระวัง</li>
+        <li>ใช้เมื่อ creatinine คงที่ — ไม่เหมาะกับ AKI, กล้ามเนื้อผิดปกติ (เช่น กล้ามเนื้ออ่อนแรง/ผอมมาก), การใช้ยาที่รบกวนการหลั่ง creatinine · พิจารณา cystatin C เมื่อประเมินไม่ชัดเจน</li>
+      </ul>
+    </details>
+  </section>
+</main>
+
+<!-- ================= Creatinine clearance ================= -->
+<main id="tab-crcl" data-mode="cg" hidden>
+  <section class="card inputs">
+    <div class="step"><span class="n">1</span>เลือกวิธีคำนวณ</div>
+    <div class="seg">
+      <label><input type="radio" name="cmode" value="cg" checked><span>Cockcroft-Gault<small>จากอายุ น้ำหนัก และ Scr</small></span></label>
+      <label><input type="radio" name="cmode" value="urine"><span>ปัสสาวะ 24 ชม.<small>จากปัสสาวะที่เก็บจริง</small></span></label>
+    </div>
+
+    <div class="step"><span class="n">2</span>ข้อมูลผู้ป่วย</div>
+    <label>เพศ</label>
+    <div class="seg">
+      <label><input type="radio" name="csex" value="M" checked><span>ชาย</span></label>
+      <label><input type="radio" name="csex" value="F"><span>หญิง</span></label>
+    </div>
+    <div class="row">
+      <div><label for="c_age">อายุ (ปี) <span class="req m-cg">*</span></label><input id="c_age" type="number" min="1" max="120" step="1" inputmode="numeric" placeholder="เช่น 60"></div>
+      <div><label for="c_wt">น้ำหนักจริง (kg) <span class="req m-cg">*</span></label><input id="c_wt" type="number" min="1" step="0.1" inputmode="decimal" placeholder="เช่น 65"></div>
+    </div>
+    <label for="c_ht">ส่วนสูง (cm) <small style="font-weight:400;color:var(--muted)">— ไม่บังคับ: IBW, น้ำหนักปรับค่า, BSA</small></label>
+    <input id="c_ht" type="number" min="50" step="0.1" inputmode="decimal" placeholder="เช่น 165">
+    <div class="hint m-urine">โหมดปัสสาวะ: ข้อมูลผู้ป่วยไม่บังคับ — ใส่น้ำหนักและส่วนสูงเพื่อปรับเป็น 1.73 m² และตรวจว่าเก็บปัสสาวะครบหรือไม่</div>
+
+    <div class="step"><span class="n">3</span>ผลเลือด</div>
+    <div class="row">
+      <div style="flex:1.6">
+        <label for="c_scr">Serum creatinine (<span id="c_unitLbl">mg/dL</span>) <span class="req">*</span></label>
+        <input id="c_scr" type="number" min="0" step="0.01" inputmode="decimal" placeholder="เช่น 1.2">
+      </div>
+      <div>
+        <label for="c_unit">หน่วย</label>
+        <select id="c_unit"><option value="mg">mg/dL</option><option value="umol">µmol/L</option></select>
+      </div>
+    </div>
+
+    <div class="m-urine">
+      <div class="step"><span class="n">4</span>ปัสสาวะที่เก็บ</div>
+      <div class="row">
+        <div style="flex:1.6"><label for="c_ucr">Urine creatinine <span class="req">*</span></label><input id="c_ucr" type="number" min="0" step="0.1" inputmode="decimal" placeholder="เช่น 100"></div>
+        <div><label for="c_uunit">หน่วย</label><select id="c_uunit"><option value="mg">mg/dL</option><option value="mmol">mmol/L</option><option value="umol">µmol/L</option></select></div>
+      </div>
+      <div class="row">
+        <div><label for="c_vol">ปริมาตรปัสสาวะ (mL) <span class="req">*</span></label><input id="c_vol" type="number" min="0" step="1" inputmode="decimal" placeholder="เช่น 1500"></div>
+        <div><label for="c_hrs">ระยะเวลาเก็บ (ชม.) <span class="req">*</span></label><input id="c_hrs" type="number" min="0" step="0.5" inputmode="decimal" value="24"></div>
+      </div>
+      <div class="hint">เก็บปัสสาวะทุกครั้งตลอดช่วงเวลา (ทิ้งครั้งแรกตอนเริ่ม แล้วเก็บครั้งสุดท้ายตอนครบเวลา) และเจาะ Scr ระหว่างช่วงเก็บ</div>
+    </div>
+
+    <div class="btns">
+      <button id="c_calc">คำนวณ CrCl</button>
+      <button id="c_reset" class="ghost" type="button">ล้างข้อมูล</button>
+    </div>
+    <div class="err" id="c_err" role="alert"></div>
+  </section>
+
+  <section class="card result" id="c_out" aria-live="polite">
+    <div class="empty"><div class="ghost">––.–</div><div>กรอกข้อมูลแล้วกด “คำนวณ CrCl”</div></div>
+  </section>
+
+  <section class="card full">
+    <details>
+      <summary>สูตรและข้อควรระวัง (Creatinine Clearance)</summary>
+      <ul>
+        <li><b>ข้อมูลที่ต้องใช้:</b> เพศ · อายุ · น้ำหนักจริง (kg) · serum creatinine (mg/dL; ถ้าเป็น µmol/L ÷ 88.4) &mdash; ส่วนสูงและผลปัสสาวะ 24 ชม. เป็นข้อมูลเสริม</li>
+        <li><b>เหตุผลที่ใช้ข้อมูลเหล่านี้:</b> creatinine สร้างจากกล้ามเนื้อ น้ำหนักจึงเป็นตัวแทนมวลกล้ามเนื้อ, มวลกล้ามเนื้อลดลงตามอายุ (จึงมี 140 − อายุ), ผู้หญิงมีมวลกล้ามเนื้อน้อยกว่า (× 0.85), และ Scr สูงขึ้นเมื่อไตกรองได้น้อยลง (อยู่ตัวหาร)</li>
+        <li><b>Cockcroft-Gault [1]:</b> <code>CrCl (mL/min) = (140 − อายุ) × น้ำหนัก × (0.85 ถ้าเป็นหญิง) / (72 × Scr)</code></li>
+        <li><b>IBW (Devine):</b> <code>ชาย 50 / หญิง 45.5 kg + 2.3 kg ต่อนิ้วที่สูงเกิน 60 นิ้ว</code> · <b>น้ำหนักปรับค่า:</b> <code>IBW + 0.4 × (น้ำหนักจริง − IBW)</code> · <b>BSA (DuBois):</b> <code>0.007184 × W^0.425 × H^0.725</code></li>
+        <li><b>CrCl จากปัสสาวะ (ไม่อยู่ใน [1]):</b> <code>CrCl (mL/min) = (UCr × V) / (SCr × T)</code> โดย UCr = creatinine ในปัสสาวะ, SCr = creatinine ในเลือด (หน่วยเดียวกัน), V = ปริมาตรปัสสาวะ (mL), T = ระยะเวลาเก็บเป็น<b>นาที</b> (24 ชม. = 1,440) · ปรับเป็น 1.73 m² ได้ด้วย <code>× 1.73 / BSA</code> · แปลงหน่วย: UCr mmol/L × 11.312 = mg/dL, µmol/L ÷ 88.4 = mg/dL</li>
+        <li><b>ข้อมูลที่ใช้ (ปัสสาวะ):</b> Scr · urine creatinine · ปริมาตรปัสสาวะ · ระยะเวลาเก็บ — ส่วนน้ำหนัก/ส่วนสูง/เพศ ไม่บังคับ ใช้ปรับ BSA และตรวจความครบของการเก็บ (creatinine excretion mg/kg/วัน เทียบช่วงที่พบทั่วไป ชาย ~15–25, หญิง ~10–20)</li>
+        <li>ต้นฉบับ Cockcroft-Gault ใช้น้ำหนักจริงและยังไม่ปรับตาม BSA ค่าที่ได้เป็น mL/min ไม่ใช่ mL/min/1.73 m² จึงเทียบกับ eGFR โดยตรงไม่ได้</li>
+        <li>ไม่เหมาะกับภาวะ creatinine ไม่คงที่ (AKI) · ควรเทียบกับเอกสารกำกับยาของแต่ละตัวว่าใช้ CrCl หรือ eGFR</li>
+      </ul>
+    </details>
+  </section>
+</main>
+
+<footer id="refs">
+  <h2>เอกสารอ้างอิง</h2>
+  <p>[1] ประเสริฐ ธนกิจจารุ, สกานต์ บุนนาค, วรางคณา พิชัยวงศ์. <b>โรคไตเรื้อรัง (Chronic Kidney Disease: CKD)</b>. บทที่ 8 ใน การแพทย์ไทย 2554–2557 (Thailand Medical Services Profile 2011–2014), First Edition, หน้า 8-2 ถึง 8-3.
+    <a href="https://www.nephrothai.org/wp-content/uploads/2022/11/%E0%B9%82%E0%B8%A3%E0%B8%84%E0%B9%84%E0%B8%95%E0%B9%80%E0%B8%A3%E0%B8%B7%E0%B9%89%E0%B8%AD%E0%B8%A3%E0%B8%B1%E0%B8%87.pdf" target="_blank" rel="noopener">nephrothai.org (PDF)</a></p>
+  <ul>
+    <li><b>นำมาจาก [1]:</b> Cockcroft-Gault, MDRD (186), CKD-EPI 2009 (141 ชาย / 144 หญิง), ระยะ GFR G1–G5 (G3a 45–59, G3b 30–44), หมวด albuminuria A1–A3 และตารางความถี่การติดตามต่อปี (ตาราง 8.5)</li>
+    <li><b>ไม่อยู่ใน [1] (เพิ่มเติม):</b> Thai eGFR equation (Praditpornsilpa K, et al. Nephrol Dial Transplant 2012), CKD-EPI 2021, BSA (DuBois), IBW (Devine) และน้ำหนักปรับค่า, CrCl จากปัสสาวะ, ช่วงค่า CrCl และข้อสังเกตเรื่องเกณฑ์ส่งปรึกษาแพทย์โรคไต (อิงแนวปฏิบัติทั่วไปของ KDIGO)</li>
+    <li><b>eGFR เด็ก (ไม่อยู่ใน [1]):</b>
+      [2] Schwartz GJ, Muñoz A, Schneider MF, et al. New equations to estimate GFR in children with CKD. <i>J Am Soc Nephrol</i> 2009;20:629–637 (<a href="https://pubmed.ncbi.nlm.nih.gov/19158356/" target="_blank" rel="noopener">PMID 19158356</a>) ·
+      [3] Pierce CB, Muñoz A, Ng DK, et al. Age- and sex-dependent clinical equations to estimate GFR in children and young adults with CKD. <i>Kidney Int</i> 2021;99:948–956</li>
+    <li>เครื่องมือนี้ช่วยคำนวณเพื่อประกอบการตัดสินใจเท่านั้น ไม่ใช่การวินิจฉัย โปรดตรวจสอบกับแนวทางเวชปฏิบัติฉบับล่าสุดของสมาคมโรคไตฯ</li>
+  </ul>
+  <div class="credit"><span class="by">By PANTONE LAB</span><span class="ver">ver. 1.0</span></div>
+</footer>
+
+<script>
+/* ---------- equations ---------- */
+const EQ = {
+  // ref:true = สูตรที่ปรากฏในเอกสารอ้างอิง [1] (การแพทย์ไทย 2554-2557, บทที่ 8 CKD)
+  ckdepi09:{name:"CKD-EPI 2009",ref:true,f:(s,a,F)=>{const k=F?0.7:0.9,al=F?-0.329:-0.411;
+    return (F?144:141)*Math.pow(Math.min(s/k,1),al)*Math.pow(Math.max(s/k,1),-1.209)*Math.pow(0.993,a);}},
+  mdrd:{name:"MDRD (186)",ref:true,f:(s,a,F)=>186*Math.pow(s,-1.154)*Math.pow(a,-0.203)*(F?0.742:1)},
+  thai:{name:"Thai eGFR equation",ref:false,f:(s,a,F)=>375.5*Math.pow(s,-0.848)*Math.pow(a,-0.364)*(F?0.712:1)},
+  ckdepi21:{name:"CKD-EPI 2021 (race-free)",ref:false,f:(s,a,F)=>{const k=F?0.7:0.9,al=F?-0.241:-0.302;
+    return 142*Math.pow(Math.min(s/k,1),al)*Math.pow(Math.max(s/k,1),-1.200)*Math.pow(0.9938,a)*(F?1.012:1);}}
+};
+const cg=(s,a,F,w)=>(140-a)*w/(72*s)*(F?0.85:1);
+const bsa=(w,h)=>0.007184*Math.pow(w,0.425)*Math.pow(h,0.725); // DuBois
+
+/* ---------- staging ---------- */
+const STAGES=[
+  {g:"G1",min:90,th:"G1 · ปกติหรือสูง",c:"var(--g1)"},
+  {g:"G2",min:60,th:"G2 · ลดลงเล็กน้อย",c:"var(--g2)"},
+  {g:"G3a",min:45,th:"G3a · ลดลงเล็กน้อยถึงปานกลาง",c:"var(--g3a)"},
+  {g:"G3b",min:30,th:"G3b · ลดลงปานกลางถึงมาก",c:"var(--g3b)"},
+  {g:"G4",min:15,th:"G4 · ลดลงมาก",c:"var(--g4)"},
+  {g:"G5",min:-1,th:"G5 · ไตวาย (kidney failure)",c:"var(--g5)"}
+];
+const stageOf=e=>STAGES.find(s=>e>=s.min)||STAGES[5];
+// KDIGO risk: rows G1,G2,G3a,G3b,G4,G5 × A1..A3 (0 low,1 moderate,2 high,3 very high)
+const RISK=[[0,1,2],[0,1,2],[1,2,3],[2,3,3],[3,3,3],[3,3,3]];
+// ความถี่การติดตามต่อปี ตามตาราง 8.5 ของเอกสารอ้างอิง [1] (KDIGO 2012) — แถว G1..G5, คอลัมน์ A1..A3
+const MON=[["1*","1","2"],["1*","1","2"],["1","2","3"],["2","3","3"],["3","3","4+"],["4+","4+","4+"]];
+const RISKTXT=["ความเสี่ยงต่ำ (ถ้าไม่มีความผิดปกติของไตอื่น ไม่จัดเป็น CKD)","ความเสี่ยงปานกลาง","ความเสี่ยงสูง","ความเสี่ยงสูงมาก"];
+const GROUPS=["G1","G2","G3a","G3b","G4","G5"];
+// G3a/G3b อยู่แถวที่ 3,4 ของตาราง; G4,G5 แถวที่ 5,6 (STAGES มี 6 ระยะ ตรงกับ GROUPS)
+
+const $=id=>document.getElementById(id);
+const fmt=(x,d=1)=>x.toFixed(d);
+
+function advice(e,sIdx,albu){
+  const a=[];
+  if(sIdx>=2) a.push("eGFR < 60: ตรวจติดตามภาวะแทรกซ้อน (โลหิตจาง, แร่ธาตุ/กระดูก, กรด-ด่าง, โพแทสเซียม) และทบทวนยาที่ต้องปรับขนาด/หลีกเลี่ยง NSAIDs");
+  if(sIdx>=3) a.push("eGFR < 45: พิจารณาส่งปรึกษาอายุรแพทย์โรคไต");
+  if(sIdx>=4) a.push("eGFR < 30: ควรพบอายุรแพทย์โรคไต และเริ่มวางแผนบำบัดทดแทนไต");
+  if(albu===2) a.push("Albuminuria A3 (UACR > 300 mg/g): ควรพบแพทย์โรคไต");
+  if(sIdx<2 && albu==null) a.push("eGFR ≥ 60: หากไม่มีหลักฐานความเสียหายของไต (เช่น albuminuria, ตะกอนปัสสาวะ, ภาพถ่ายผิดปกติ) จะยังไม่เข้าเกณฑ์ CKD ควรตรวจ UACR ประกอบ");
+  return a;
+}
+
+function calc(){
+  $("err").textContent="";
+  const F=document.querySelector('input[name=sex]:checked').value==="F";
+  const age=parseFloat($("age").value);
+  let scr=parseFloat($("scr").value);
+  if(age<18) return $("err").innerHTML='อายุ < 18 ปี: สูตรนี้ใช้กับผู้ใหญ่ — กรุณาใช้แท็บ <a href="#peds" onclick="showTab(\'peds\');return false">eGFR เด็ก</a>';
+  if(!(age>=18&&age<=120)) return $("err").textContent="กรุณากรอกอายุ 18–120 ปี";
+  if(!(scr>0)) return $("err").textContent="กรุณากรอกค่า creatinine";
+  if($("unit").value==="umol") scr=scr/88.4;
+  if(scr<0.2||scr>20) return $("err").textContent="ค่า creatinine ผิดปกติ (หลัง convert ได้ "+fmt(scr,2)+" mg/dL) กรุณาตรวจสอบหน่วย";
+
+  const key=$("primary").value;
+  const res={}; for(const k in EQ) res[k]=EQ[k].f(scr,age,F);
+  const e=res[key], st=stageOf(e), sIdx=STAGES.indexOf(st);
+  const acrV=$("acr").value, albu=acrV===""?null:+acrV;
+
+  const w=parseFloat($("wt").value), h=parseFloat($("ht").value);
+  const hasW=w>0, hasB=w>0&&h>0;
+  const B=hasB?bsa(w,h):null;
+
+  let rows="";
+  for(const k in EQ){
+    rows+=`<tr class="${k===key?'primary':''}"><td>${EQ[k].name}${k===key?'<span class="tag">หลัก</span>':''}${EQ[k].ref?'':'<span class="tag" style="background:#8a96a3">นอกเอกสาร [1]</span>'}</td><td class="v">${fmt(res[k])}</td><td>mL/min/1.73 m²</td></tr>`;
+  }
+  if(hasW){
+    const c=cg(scr,age,F,w);
+    rows+=`<tr><td>Cockcroft-Gault</td><td class="v">${fmt(c)}</td><td>mL/min</td></tr>`;
+  }
+  if(hasB){
+    rows+=`<tr><td>${EQ[key].name} (de-indexed)</td><td class="v">${fmt(e*B/1.73)}</td><td>mL/min · BSA ${fmt(B,2)} m²</td></tr>`;
+  }
+
+  const stagegrid=STAGES.map((s,i)=>`<div class="${i===sIdx?'on':''}" style="background:${s.c}">${s.g}<br>${s.min<0?'&lt;15':s.min===90?'≥90':s.min+(i>0?'–'+(STAGES[i-1].min-1):'')}</div>`).join("");
+
+  let heat="";
+  if(albu!==null){
+    heat=`<div class="note"><b>ความเสี่ยงและความถี่การติดตามต่อปี (GFR × Albuminuria)</b> — ตาราง 8.5 ใน [1]</div><div class="heat"><div class="h"></div><div class="h">A1 &lt;30</div><div class="h">A2 30–300</div><div class="h">A3 &gt;300</div>`;
+    GROUPS.forEach((g,i)=>{
+      heat+=`<div class="h">${g}</div>`;
+      for(let j=0;j<3;j++) heat+=`<div class="cell r${RISK[i][j]} ${i===sIdx&&j===albu?'on':''}">${MON[i][j]}</div>`;
+    });
+    heat+=`</div><div class="note">ผลของผู้ป่วย: <b>${st.g}A${albu+1}</b> — ${RISKTXT[RISK[sIdx][albu]]} · ติดตาม ${MON[sIdx][albu]} ครั้ง/ปี${MON[sIdx][albu].endsWith('*')?' (*ถ้าเป็น CKD)':''}</div>`;
+  }
+  const adv=advice(e,sIdx,albu).map(x=>`<li>${x}</li>`).join("");
+
+  $("out").innerHTML=`
+    <h2>ผลการคำนวณ</h2>
+    <div class="big" style="background:${st.c}">
+      <div><div class="num">${fmt(e)}</div><div class="unit">mL/min/1.73 m²</div></div>
+      <div><div class="stage">${st.th}</div><div class="sub">${EQ[key].name} · Scr ${fmt(scr,2)} mg/dL</div></div>
+    </div>
+    <div class="stagegrid">${stagegrid}</div>
+    ${heat}
+    <h2 style="margin-top:16px">เปรียบเทียบทุกสูตร</h2>
+    <table><thead><tr><th>สูตร</th><th style="text-align:right">ค่า</th><th>หน่วย</th></tr></thead><tbody>${rows}</tbody></table>
+    ${adv?`<h2 style="margin-top:16px">ข้อสังเกตทางคลินิก</h2><ul style="margin:0;padding-left:20px;font-size:.88rem">${adv}</ul>`:''}
+    <div class="note">การวินิจฉัย CKD ต้องมีความผิดปกติต่อเนื่อง ≥ 3 เดือน · ใช้ประกอบการตัดสินใจทางคลินิกเท่านั้น</div>`;
+}
+
+/* ---------- tabs ---------- */
+const SUB={
+  peds:'eGFR เด็ก: Bedside Schwartz 2009 · CKiD U25 · ใช้ส่วนสูงและ creatinine · อายุ 1–17 ปี · <a href="#refs" style="color:#fff">เอกสารอ้างอิง</a>',
+  egfr:'eGFR: CKD-EPI 2009 (ตามเอกสารอ้างอิง [1]) · จัดระยะ CKD G1–G5 · ความถี่การติดตามตาม albuminuria · <a href="#refs" style="color:#fff">เอกสารอ้างอิง</a>',
+  crcl:'Creatinine Clearance: Cockcroft-Gault (ตามเอกสารอ้างอิง [1]) · น้ำหนักจริง / IBW / น้ำหนักปรับค่า · ปัสสาวะ 24 ชม. · <a href="#refs" style="color:#fff">เอกสารอ้างอิง</a>'
+};
+function showTab(t){
+  ["egfr","peds","crcl"].forEach(k=>{
+    $("tab-"+k).hidden=(k!==t);
+    $("t-"+k).setAttribute("aria-selected",k===t);
+  });
+  $("hdrSub").innerHTML=SUB[t];
+  document.body.dataset.tab=t;
+  try{history.replaceState(null,"","#"+t)}catch(e){}
+}
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+showTab(["#crcl","#peds"].includes(location.hash)?location.hash.slice(1):"egfr");
+
+/* ---------- creatinine clearance ---------- */
+const ibw=(F,h)=>(F?45.5:50)+2.3*Math.max(h/2.54-60,0);          // Devine
+const adjw=(act,i)=>i+0.4*(act-i);
+const BANDS=[[90,"≥ 90","var(--g1)"],[60,"60–89","var(--g2)"],[30,"30–59","var(--g3b)"],[15,"15–29","var(--g4)"],[-1,"< 15","var(--g5)"]];
+const bandOf=v=>BANDS.find(b=>v>=b[0]);
+
+function calcCrCl(){
+  const E=$("c_err"); E.textContent="";
+  const mode=document.querySelector('input[name=cmode]:checked').value;
+  const F=document.querySelector('input[name=csex]:checked').value==="F";
+  const age=parseFloat($("c_age").value), w=parseFloat($("c_wt").value), h=parseFloat($("c_ht").value);
+  let scr=parseFloat($("c_scr").value);
+  if(!(scr>0)) return E.textContent="กรุณากรอกค่า creatinine";
+  if($("c_unit").value==="umol") scr=scr/88.4;
+  if(scr<0.2||scr>20) return E.textContent="ค่า creatinine ผิดปกติ (หลัง convert ได้ "+fmt(scr,2)+" mg/dL) กรุณาตรวจสอบหน่วย";
+  const hasH=h>0, hasW=w>0, hasA=age>0;
+  const B=(hasH&&hasW)?bsa(w,h):null;
+  const tg='<span class="tag" style="background:#8a96a3">นอกเอกสาร [1]</span>';
+  let rows="", notes=[], head, headLbl, headSub;
+
+  if(mode==="cg"){
+    if(!hasA) return E.textContent="กรุณากรอกอายุ";
+    if(age<18) return E.textContent="Cockcroft-Gault ใช้กับผู้ใหญ่ ≥ 18 ปี — สำหรับเด็กให้ใช้แท็บ eGFR เด็ก";
+    if(age>120) return E.textContent="กรุณากรอกอายุ 18–120 ปี";
+    if(!hasW) return E.textContent="กรุณากรอกน้ำหนัก";
+    const act=cg(scr,age,F,w);
+    head=act; headLbl="Cockcroft-Gault"; headSub=`Scr ${fmt(scr,2)} mg/dL · น้ำหนัก ${fmt(w)} kg`;
+    rows+=`<tr class="primary"><td>Cockcroft-Gault (น้ำหนักจริง)<span class="tag">ตาม [1]</span></td><td class="v">${fmt(act)}</td><td>mL/min</td></tr>`;
+    if(hasH){
+      const I=ibw(F,h), A=adjw(w,I), ratio=w/I;
+      rows+=`<tr><td>C-G (IBW ${fmt(I)} kg)${tg}</td><td class="v">${fmt(cg(scr,age,F,I))}</td><td>mL/min</td></tr>`;
+      rows+=`<tr><td>C-G (น้ำหนักปรับค่า ${fmt(A)} kg)${tg}</td><td class="v">${fmt(cg(scr,age,F,A))}</td><td>mL/min</td></tr>`;
+      rows+=`<tr><td>C-G (น้ำหนักจริง) ปรับเป็น 1.73 m²</td><td class="v">${fmt(act*1.73/B)}</td><td>mL/min/1.73 m² · BSA ${fmt(B,2)} m²</td></tr>`;
+      if(ratio>=1.3) notes.push(`น้ำหนักจริงเป็น ${fmt(ratio*100,0)}% ของ IBW: ค่าจากน้ำหนักจริงอาจสูงเกินจริง ผู้ที่ใช้งานมักพิจารณาน้ำหนักปรับค่าในกรณีนี้`);
+      if(ratio<0.9) notes.push("น้ำหนักจริงต่ำกว่า IBW: ใช้น้ำหนักจริงตามสูตรต้นฉบับ");
+    }
+  } else {
+    let u=parseFloat($("c_ucr").value); const vol=parseFloat($("c_vol").value), hrs=parseFloat($("c_hrs").value);
+    if(!(u>0)) return E.textContent="กรุณากรอกค่า urine creatinine";
+    if(!(vol>0)) return E.textContent="กรุณากรอกปริมาตรปัสสาวะ";
+    if(!(hrs>0&&hrs<=48)) return E.textContent="กรุณากรอกระยะเวลาเก็บ (0–48 ชม.)";
+    if(hasA&&age>120) return E.textContent="อายุไม่ถูกต้อง";
+    const uu=$("c_uunit").value;
+    if(uu==="mmol") u=u*11.312; else if(uu==="umol") u=u/88.4;   // -> mg/dL
+    if(u<5||u>600) return E.textContent="ค่า urine creatinine ผิดปกติ (หลัง convert ได้ "+fmt(u,1)+" mg/dL) กรุณาตรวจสอบหน่วย";
+    const mins=hrs*60, m=u*vol/(scr*mins);
+    head=m; headLbl="CrCl จากปัสสาวะ "+fmt(hrs,0)+" ชม."; headSub=`Scr ${fmt(scr,2)} mg/dL · Urine Cr ${fmt(u,0)} mg/dL · ${fmt(vol,0)} mL`;
+    rows+=`<tr class="primary"><td>CrCl จากปัสสาวะ${tg}</td><td class="v">${fmt(m)}</td><td>mL/min</td></tr>`;
+    if(B) rows+=`<tr><td>ปรับเป็น 1.73 m²</td><td class="v">${fmt(m*1.73/B)}</td><td>mL/min/1.73 m² · BSA ${fmt(B,2)} m²</td></tr>`;
+    else notes.push("ใส่น้ำหนักและส่วนสูงเพื่อปรับค่าเป็น mL/min/1.73 m²");
+    const perDay=u*vol/100*(24/hrs);                       // mg/day
+    rows+=`<tr><td>Urine volume</td><td class="v">${fmt(vol*24/hrs,0)}</td><td>mL/วัน</td></tr>`;
+    rows+=`<tr><td>Creatinine excretion</td><td class="v">${fmt(perDay,0)}</td><td>mg/วัน${hasW?` · ${fmt(perDay/w,1)} mg/kg/วัน`:''}</td></tr>`;
+    if(hasW){
+      const lo=F?10:15, hi=F?20:25, pk=perDay/w;
+      if(pk<lo) notes.push(`Creatinine excretion ${fmt(pk,1)} mg/kg/วัน ต่ำกว่าช่วงที่พบทั่วไป (~${lo}–${hi}) อาจเก็บปัสสาวะไม่ครบ (หรือมวลกล้ามเนื้อน้อย/GFR ลดลง) ค่า CrCl อาจต่ำกว่าจริง`);
+      else if(pk>hi) notes.push(`Creatinine excretion ${fmt(pk,1)} mg/kg/วัน สูงกว่าช่วงที่พบทั่วไป (~${lo}–${hi}) ตรวจสอบเวลา/ปริมาตรที่กรอก หรือการกินเนื้อสัตว์/creatine มาก`);
+      else notes.push(`Creatinine excretion ${fmt(pk,1)} mg/kg/วัน อยู่ในช่วงที่พบทั่วไป (~${lo}–${hi}) — สอดคล้องกับการเก็บปัสสาวะครบ`);
+    } else notes.push("ใส่น้ำหนักเพื่อตรวจความครบของการเก็บปัสสาวะ (mg/kg/วัน)");
+    if(hasA&&age>=18&&hasW){
+      const c=cg(scr,age,F,w);
+      rows+=`<tr><td>เปรียบเทียบ Cockcroft-Gault<span class="tag">ตาม [1]</span></td><td class="v">${fmt(c)}</td><td>mL/min</td></tr>`;
+    }
+    notes.push("ปัสสาวะ 24 ชม. มักสูงกว่า GFR จริงเล็กน้อยเพราะมี tubular secretion ของ creatinine และขึ้นกับการเก็บปัสสาวะครบถ้วน");
+  }
+  const b=bandOf(head);
+  const nl=notes.map(x=>`<li>${x}</li>`).join("");
+  $("c_out").innerHTML=`
+    <h2>ผลการคำนวณ</h2>
+    <div class="big" style="background:${b[2]}">
+      <div><div class="num">${fmt(head)}</div><div class="unit">mL/min</div></div>
+      <div><div class="stage">CrCl ช่วง ${b[1]} mL/min</div><div class="sub">${headLbl} · ${headSub}</div></div>
+    </div>
+    <table><thead><tr><th>วิธี</th><th style="text-align:right">ค่า</th><th>หน่วย</th></tr></thead><tbody>${rows}</tbody></table>
+    ${nl?`<h2 style="margin-top:16px">ข้อสังเกต</h2><ul style="margin:0;padding-left:20px;font-size:.88rem">${nl}</ul>`:''}
+    <div class="note">หน่วย mL/min (ไม่ปรับ BSA) ใช้ประกอบการปรับขนาดยาเป็นหลัก · ช่วงค่าที่แสดงเป็นเพียงการแบ่งกลุ่มทั่วไป ไม่ใช่เกณฑ์ระยะ CKD</div>`;
+}
+document.querySelectorAll('input[name=cmode]').forEach(r=>r.onchange=()=>{
+  $("tab-crcl").dataset.mode=document.querySelector('input[name=cmode]:checked').value;
+  $("c_err").textContent="";
+});
+$("c_calc").onclick=calcCrCl;
+document.querySelectorAll("#tab-crcl input,#tab-crcl select").forEach(el=>el.addEventListener("keydown",e=>{if(e.key==="Enter")calcCrCl()}));
+$("c_unit").onchange=()=>{ $("c_unitLbl").textContent=$("c_unit").value==="mg"?"mg/dL":"µmol/L"; $("c_scr").placeholder=$("c_unit").value==="mg"?"เช่น 1.2":"เช่น 106"; };
+$("c_reset").onclick=()=>{
+  ["c_age","c_scr","c_wt","c_ht","c_ucr","c_vol"].forEach(i=>$(i).value=""); $("c_hrs").value=24; $("c_err").textContent="";
+  $("c_out").innerHTML='<div class="empty"><div class="ghost">––.–</div><div>กรอกข้อมูลแล้วกด “คำนวณ CrCl”</div></div>';
+};
+
+/* ---------- paediatric eGFR ---------- */
+const schwartz=(h,s)=>0.413*h/s;
+function u25K(a,M){
+  if(a<12) return (M?39.0:36.1)*Math.pow(1.008,a-12);
+  return M?39.0*Math.pow(1.045,a-12):36.1*Math.pow(1.023,a-12);
+}
+const u25=(h,s,a,M)=>u25K(a,M)*(h/100)/s;
+
+function calcPeds(){
+  const E=$("p_err"); E.textContent="";
+  const M=document.querySelector('input[name=psex]:checked').value==="M";
+  const age=parseFloat($("p_age").value), h=parseFloat($("p_ht").value);
+  let scr=parseFloat($("p_scr").value);
+  if(!(age>0)) return E.textContent="กรุณากรอกอายุ";
+  if(age>=18) return E.textContent="อายุ ≥ 18 ปี: กรุณาใช้แท็บ eGFR (ผู้ใหญ่)";
+  if(age<1) return E.textContent="สูตรนี้ยังไม่รองรับทารกอายุ < 1 ปี";
+  if(!(h>=40&&h<=220)) return E.textContent="กรุณากรอกส่วนสูง 40–220 cm";
+  if(!(scr>0)) return E.textContent="กรุณากรอกค่า creatinine";
+  if($("p_unit").value==="umol") scr=scr/88.4;
+  if(scr<0.1||scr>15) return E.textContent="ค่า creatinine ผิดปกติ (หลัง convert ได้ "+fmt(scr,2)+" mg/dL) กรุณาตรวจสอบหน่วย";
+
+  const res={schwartz:schwartz(h,scr),u25:u25(h,scr,age,M)};
+  const names={schwartz:"Bedside Schwartz 2009",u25:"CKiD U25 (creatinine)"};
+  const key=$("p_primary").value, e=res[key], st=stageOf(e), sIdx=STAGES.indexOf(st);
+  const rows=Object.keys(res).map(k=>`<tr class="${k===key?'primary':''}"><td>${names[k]}${k===key?'<span class="tag">หลัก</span>':''}<span class="tag" style="background:#8a96a3">นอกเอกสาร [1]</span></td><td class="v">${fmt(res[k])}</td><td>mL/min/1.73 m²</td></tr>`).join("");
+  const strip=STAGES.map((s,i)=>`<div class="${i===sIdx?'on':''}" style="background:${s.c}">${s.g}<br>${s.min<0?'&lt;15':s.min===90?'≥90':s.min+'–'+(STAGES[i-1].min-1)}</div>`).join("");
+  const notes=[];
+  if(age<2) notes.push("อายุ < 2 ปี: GFR ปกติต่ำกว่าเด็กโต/ผู้ใหญ่ ระยะ G1–G5 ใช้เป็นแนวทางเท่านั้น");
+  if(age>16) notes.push("Bedside Schwartz ตรวจสอบในเด็กอายุ 1–16 ปี; ที่อายุ 16–17 ปี ดูผล U25 ประกอบ");
+  const diff=Math.abs(res.schwartz-res.u25)/Math.min(res.schwartz,res.u25);
+  if(diff>0.2) notes.push(`สองสูตรต่างกัน ${fmt(diff*100,0)}% — ควรแปลผลร่วมกับอาการ แนวโน้มค่า และพิจารณา cystatin C`);
+  const nl=notes.map(x=>`<li>${x}</li>`).join("");
+  $("p_out").innerHTML=`
+    <h2>ผลการคำนวณ (เด็ก)</h2>
+    <div class="big" style="background:${st.c}">
+      <div><div class="num">${fmt(e)}</div><div class="unit">mL/min/1.73 m²</div></div>
+      <div><div class="stage">${st.th}</div><div class="sub">${names[key]} · Scr ${fmt(scr,2)} mg/dL · ${fmt(age,1)} ปี · ${fmt(h,0)} cm</div></div>
+    </div>
+    <div class="stagegrid">${strip}</div>
+    <h2 style="margin-top:16px">เปรียบเทียบสองสูตร</h2>
+    <table><thead><tr><th>สูตร</th><th style="text-align:right">ค่า</th><th>หน่วย</th></tr></thead><tbody>${rows}</tbody></table>
+    <div class="note">K ของ U25 ที่ใช้: ${fmt(u25K(age,M),1)}</div>
+    ${nl?`<h2 style="margin-top:16px">ข้อสังเกต</h2><ul style="margin:0;padding-left:20px;font-size:.88rem">${nl}</ul>`:''}
+    <div class="note">ใช้ประกอบการตัดสินใจทางคลินิกเท่านั้น · ควรแปลผลโดยกุมารแพทย์โรคไตเมื่อ eGFR ลดลง</div>`;
+}
+$("p_calc").onclick=calcPeds;
+document.querySelectorAll("#tab-peds input,#tab-peds select").forEach(el=>el.addEventListener("keydown",e=>{if(e.key==="Enter")calcPeds()}));
+$("p_unit").onchange=()=>{ $("p_unitLbl").textContent=$("p_unit").value==="mg"?"mg/dL":"µmol/L"; $("p_scr").placeholder=$("p_unit").value==="mg"?"เช่น 0.6":"เช่น 53"; };
+$("p_reset").onclick=()=>{
+  ["p_age","p_ht","p_scr"].forEach(i=>$(i).value=""); $("p_err").textContent="";
+  $("p_out").innerHTML='<div class="empty"><div class="ghost">––.–</div><div>กรอกข้อมูลแล้วกด “คำนวณ eGFR เด็ก”</div></div>';
+};
+
+$("calc").onclick=calc;
+document.querySelectorAll("input,select").forEach(el=>el.addEventListener("keydown",e=>{if(e.key==="Enter")calc()}));
+$("unit").onchange=()=>{ $("unitLbl").textContent=$("unit").value==="mg"?"mg/dL":"µmol/L"; $("scr").placeholder=$("unit").value==="mg"?"เช่น 1.2":"เช่น 106"; };
+$("reset").onclick=()=>{
+  ["age","scr","wt","ht"].forEach(i=>$(i).value=""); $("acr").value=""; $("err").textContent="";
+  $("out").innerHTML='<div class="empty"><div class="ghost">––.–</div><div>กรอกข้อมูลแล้วกด “คำนวณ eGFR”</div></div>';
+};
+</script>
+</body>
+</html>
