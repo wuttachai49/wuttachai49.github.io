@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Price Compare">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#e4d8f8">
+<title>Easy Price Compare</title>
+<script>
+  // apply saved theme before first paint (light by default)
+  try { if (localStorage.getItem('pc-theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch(_) {}
+</script>
+<style>
+  /* Chill purple shopping-day palette */
+  :root {
+    color-scheme:light;
+    --bg:#f3eefb; --bar1:#e0d3f7; --bar2:#efe6fb; --card:#ffffff;
+    --ink:#2a2140; --muted:#7a6f95; --line:#d9cef0;
+    --field:#ffffff; --fieldline:#d3c6ee; --ph:#b9aed3;
+    --row1:#ebe3f8; --row2:#f6f1fd;
+    --accent:#7c5cd6; --accentSoft:#e6dcfa; --onAccent:#fff;
+    --good:#2f9e63; --goodText:#1f8a53; --best:#d9f2e4; --bestline:#8fd3ad;
+    --shadow:0 2px 10px rgba(92,64,160,.10);
+  }
+  :root[data-theme=dark] {
+    color-scheme:dark;
+    --bg:#130f1f; --bar1:#241a3d; --bar2:#1b1430; --card:#1e1733;
+    --ink:#f1ebff; --muted:#a79dc7; --line:#37294f;
+    --field:#120d1e; --fieldline:#43345f; --ph:#5f5280;
+    --row1:#251c3c; --row2:#1d1630;
+    --accent:#a98bff; --accentSoft:#33264f; --onAccent:#1a1030;
+    --good:#4cc98a; --goodText:#62dba0; --best:#15332a; --bestline:#2f7a5b;
+    --shadow:0 2px 12px rgba(0,0,0,.4);
+  }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html { -webkit-text-size-adjust:100%; background:var(--bg); }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:-apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif; min-height:100vh; }
+
+  header { display:flex; align-items:center; justify-content:center; gap:10px; position:relative; background:linear-gradient(135deg, var(--bar1), var(--bar2)); padding:calc(env(safe-area-inset-top) + 16px) 16px 18px; text-align:center; font-size:20px; font-weight:700; letter-spacing:.2px; }
+  .logo { width:34px; height:34px; border-radius:10px; flex:none; box-shadow:0 2px 6px rgba(92,64,160,.35); }
+  #theme { position:absolute; right:10px; bottom:8px; width:44px; height:44px; border:0; border-radius:50%; background:transparent; color:var(--ink); font-size:22px; line-height:1; }
+  #theme:active { background:var(--accentSoft); }
+  main { max-width:560px; margin:0 auto; padding:20px 12px calc(40px + env(safe-area-inset-bottom)); }
+
+  .pick { display:flex; justify-content:center; align-items:center; gap:8px; font-size:17px; margin-bottom:20px; color:var(--muted); }
+  .sel { position:relative; display:inline-block; }
+  .sel::after { content:""; position:absolute; right:10px; top:50%; width:7px; height:7px; border-right:2px solid var(--accent); border-bottom:2px solid var(--accent); transform:translateY(-70%) rotate(45deg); pointer-events:none; }
+  .sel select { font:inherit; font-size:19px; font-weight:700; color:var(--accent); background:var(--accentSoft); border:0; border-radius:10px; -webkit-appearance:none; appearance:none; padding:7px 30px 7px 14px; }
+
+  /* one line per product */
+  .row { display:grid; grid-template-columns:50px 1.1fr 1fr 1fr 62px; gap:6px; align-items:center; padding:7px 8px; border-radius:14px; }
+  .row.head { padding:0 8px 6px; font-size:12px; color:var(--muted); font-weight:600; }
+  .row.head div { text-align:center; }
+  .row.head div:last-child { text-align:right; }
+  #rows .row:nth-child(odd)  { background:var(--row1); }
+  #rows .row:nth-child(even) { background:var(--row2); }
+  #rows .row + .row { margin-top:4px; }
+  #rows .row.best { background:var(--best); box-shadow:inset 0 0 0 1.5px var(--bestline); }
+  .row .no { display:flex; flex-direction:column; align-items:flex-start; line-height:1.05; }
+  .row .no small { font-size:11px; color:var(--muted); font-weight:600; }
+  .row .no b { font-size:22px; color:var(--accent); }
+  .row .up { text-align:right; font-size:15px; font-weight:700; white-space:nowrap; }
+  .row.best .up, .row.best .no b { color:var(--goodText); }
+
+  input { font:inherit; font-size:17px; color:var(--ink); background:var(--field); border:1.5px solid var(--fieldline); border-radius:10px; padding:0 4px; text-align:center; width:100%; min-width:0; height:48px; -webkit-appearance:none; appearance:none; }
+  input::placeholder { color:var(--ph); }
+  input:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 3px var(--accentSoft); }
+
+  .sum { margin-top:22px; background:var(--card); border-radius:18px; padding:18px; box-shadow:var(--shadow); }
+  .sum .big { font-size:20px; font-weight:700; }
+  .sum .big b, .sum .sub b { color:var(--goodText); }
+  .sum .sub { margin-top:4px; color:var(--muted); font-size:15px; line-height:1.4; }
+  .sum .buy { display:flex; align-items:center; gap:8px; margin-top:14px; padding-top:14px; border-top:1px solid var(--line); font-size:16px; flex-wrap:wrap; }
+  .sum .buy input { width:70px; height:38px; font-size:16px; border-radius:8px; }
+  .sum .buy b { color:var(--goodText); margin-left:auto; font-size:18px; }
+  footer { text-align:center; margin-top:28px; color:var(--muted); font-size:13px; line-height:1.5; letter-spacing:.6px; }
+  footer b { display:block; font-size:15px; font-weight:800; letter-spacing:1.8px; color:var(--goodText); background:linear-gradient(90deg, var(--good), var(--goodText) 50%, #2bb6a3); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
+  #fresh { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; height:54px; margin-top:16px; border:0; border-radius:14px; background:var(--accent); color:var(--onAccent); font:inherit; font-size:18px; font-weight:700; box-shadow:var(--shadow); }
+  #fresh:active { opacity:.85; transform:scale(.99); }
+  #fresh svg { width:20px; height:20px; transition:transform .5s; }
+  #fresh.spin svg { transform:rotate(360deg); }
+</style>
+</head>
+<body>
+<header><svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9a78f5"/><stop offset="1" stop-color="#6244cf"/></linearGradient></defs><rect width="48" height="48" rx="12" fill="url(#lg)"/><g transform="translate(9 9) scale(1.25)" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></g></svg><span>Easy Price Compare</span><button id="theme" aria-label="Toggle dark mode"></button></header>
+<main>
+  <div class="pick"><span>Compare</span><span class="sel"><select id="n" aria-label="Number of products"></select></span><span>products</span></div>
+
+  <div class="row head"><div></div><div>Price</div><div>Size each</div><div>Pack of</div><div>Per unit</div></div>
+  <div id="rows"></div>
+
+  <div class="sum">
+    <div class="big" id="s1">Enter prices to compare</div>
+    <div class="sub" id="s2"></div>
+    <div class="buy">Buy <input id="buy" type="text" inputmode="decimal" placeholder="1"> units, save <b id="sv">–</b></div>
+  </div>
+  <button id="fresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg>New compare</button>
+  <footer><b>By PANTONE LAB</b>Ver. 1.0</footer>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const MAX = 8, CUR = '฿';
+const blankRow = () => ({ price:'', size:'', pack:'1' });
+let state;
+try { state = JSON.parse(localStorage.getItem('pc4')); } catch(_) {}
+if (!state || !Array.isArray(state.rows)) state = { n:3, buy:'1', rows:[] };
+while (state.rows.length < MAX) state.rows.push(blankRow());
+// saved rows from before: empty pack/size become the default 1
+state.rows.forEach(r => { if (!r.pack) r.pack = '1'; if (r.size === '1' || r.size == null) r.size = ''; });  // size each: blank by default
+if (!state.buy) state.buy = '1';
+const save = () => { try { localStorage.setItem('pc4', JSON.stringify(state)); } catch(_) {} };
+const num = v => { const x = parseFloat(String(v).replace(',', '.')); return x > 0 ? x : null; };
+const f = n => { const d = Math.abs(n) < 0.1 ? 4 : Math.abs(n) < 1 ? 3 : 2; return n.toLocaleString('en-US', { minimumFractionDigits:d, maximumFractionDigits:d }); };
+const f2 = n => n.toLocaleString('en-US', { minimumFractionDigits:2, maximumFractionDigits:2 });
+
+$('n').innerHTML = Array.from({length:MAX-1}, (_,i) => `<option>${i+2}</option>`).join('');
+
+function build(){
+  $('n').value = state.n; $('buy').value = state.buy;
+  $('rows').innerHTML = Array.from({length:state.n}, (_,i) => { const r = state.rows[i]; return `
+    <div class="row" data-r="${i}">
+      <div class="no"><small>Product</small><b>${i+1}</b></div>
+      <input data-i="${i}" data-k="price" inputmode="decimal" placeholder="0.00" value="${r.price}" enterkeyhint="next">
+      <input data-i="${i}" data-k="size" inputmode="decimal" placeholder="–" value="${r.size ?? ''}" enterkeyhint="next">
+      <input data-i="${i}" data-k="pack" inputmode="decimal" placeholder="1" value="${r.pack}" enterkeyhint="${i === state.n-1 ? 'done' : 'next'}">
+      <div class="up"></div>
+    </div>`; }).join('');
+  update();
+}
+
+function update(){
+  const items = [];
+  for (let i = 0; i < state.n; i++) {
+    const r = state.rows[i], p = num(r.price);
+    items.push({ i, up: p ? p / ((num(r.pack) ?? 1) * (num(r.size) ?? 1)) : null });
+  }
+  const ranked = items.filter(x => x.up !== null).sort((a,b) => a.up - b.up);
+  const min = ranked.length ? ranked[0].up : null;
+  document.querySelectorAll('.row[data-r]').forEach((row, i) => {
+    const it = items[i];
+    row.classList.toggle('best', ranked.length > 1 && it.up === min);
+    row.querySelector('.up').textContent = it.up === null ? '' : f(it.up);
+  });
+
+  if (ranked.length < 2) {
+    $('s1').textContent = 'Enter prices to compare'; $('s2').textContent = ''; $('sv').textContent = '–';
+    return;
+  }
+  const a = ranked[0], b = ranked[1], diff = b.up - a.up;
+  $('s1').innerHTML = `Product <b>${a.i + 1}</b> is cheapest`;
+  $('s2').innerHTML = `<b>${CUR}${f(diff)}</b> less per unit (${f2(diff / b.up * 100)}%) than product ${b.i + 1}`;
+  const buy = num(state.buy) ?? 1;   // blank counts as 1, like the other fields
+  $('sv').textContent = CUR + f2(diff * buy);
+}
+
+$('rows').addEventListener('focusin', e => { if (e.target.tagName === 'INPUT') setTimeout(() => e.target.select(), 0); });
+$('rows').addEventListener('input', e => {
+  const el = e.target; if (el.dataset.i === undefined) return;
+  el.value = el.value.replace(',', '.');
+  state.rows[el.dataset.i][el.dataset.k] = el.value; save(); update();
+});
+$('buy').addEventListener('focusin', e => setTimeout(() => e.target.select(), 0));
+$('buy').addEventListener('input', e => { e.target.value = e.target.value.replace(',', '.'); state.buy = e.target.value; save(); update(); });
+$('n').onchange = e => { state.n = +e.target.value; save(); build(); };
+$('fresh').onclick = () => {
+  state.n = 3; state.rows = state.rows.map(blankRow); state.buy = '1'; save(); build();
+  const b = $('fresh'); b.classList.add('spin'); setTimeout(() => b.classList.remove('spin'), 500);
+  window.scrollTo({ top:0, behavior:'smooth' });
+};
+
+const root = document.documentElement;
+function applyTheme(dark){
+  if (dark) root.dataset.theme = 'dark'; else delete root.dataset.theme;
+  $('theme').textContent = dark ? '☀️' : '🌙';
+  document.querySelector('meta[name=theme-color]').content = dark ? '#241a3d' : '#e4d8f8';
+}
+$('theme').onclick = () => { const dark = root.dataset.theme !== 'dark'; applyTheme(dark); try { localStorage.setItem('pc-theme', dark ? 'dark' : 'light'); } catch(_) {} };
+applyTheme(root.dataset.theme === 'dark');
+build();
+
+// app icon: same logo, drawn to a PNG for iOS "Add to Home Screen" + a favicon
+(function(){
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9a78f5"/><stop offset="1" stop-color="#6244cf"/></linearGradient></defs><rect width="48" height="48" fill="url(#g)"/><g transform="translate(9 9) scale(1.25)" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></g></svg>';
+  const url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  const fav = document.createElement('link'); fav.rel = 'icon'; fav.href = url; document.head.appendChild(fav);
+  const img = new Image();
+  img.onload = () => {
+    try {
+      const c = document.createElement('canvas'); c.width = c.height = 180;
+      c.getContext('2d').drawImage(img, 0, 0, 180, 180);
+      const t = document.createElement('link'); t.rel = 'apple-touch-icon'; t.href = c.toDataURL('image/png'); document.head.appendChild(t);
+    } catch(_) {}
+  };
+  img.src = url;
+})();
+</script>
+</body>
+</html>
