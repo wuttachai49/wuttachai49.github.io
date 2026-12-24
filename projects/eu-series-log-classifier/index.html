@@ -1035,9 +1035,75 @@ function validView(ev){
     ev.filter(e=>e.sum==='Edit Sample ID'||e.sum==='Delete Sample'||e.sum==='Undo Valid.').reverse().map(e=>[fmtDT(e.t),e.sum,e.sum==='Edit Sample ID'?((/Edit sample ID:\s*([^\s\[]+)\s*->/.exec(e.det)||[])[1]||e.sample):sampleLink(e.sample),e.newId?sampleLink(e.newId):'',e.who])));
   return h;
 }
+// ---------- reagent consumption: samples run between two replacements ----------
+// Observed in these logs: EU-70 runs out with a "No Reagent" on the EH module, EU-20 with one on the UA module.
+const RUNOUT_MODULE={'EU-70 Diluent':'EH','EU-20 Diluent':'UA'};
+const num=x=>/^\s*\d+(\.\d+)?\s*(ml)?\s*$/i.test(x||'')?parseFloat(x):null;
+// Recharge lines name no analyzer, so it comes from the module number used in the same file.
+function unitOfFiles(){
+  const out=new Map();
+  for(const [f,a] of groupBy(EVENTS,e=>e.file)){ const top=countBy(a,e=>(/-(\d+)$/.exec(e.module)||[])[1])[0]; out.set(f,top&&top[0]?'Analyzer '+top[0]:f); }
+  return out;
+}
+function consumption(file){
+  const unit=unitOfFiles(), units=new Set(FILES.filter(f=>!file||f.name===file).map(f=>unit.get(f.name)));
+  const rows=[], summary=[];
+  for(const u of units){ if(!u) continue;
+    const ev=EVENTS.filter(e=>unit.get(e.file)===u&&e.t!=null).sort((a,b)=>a.t-b.t);
+    const strips=ev.filter(e=>e.sum==='Color block calculate result');
+    const empty=ev.filter(e=>e.sum==='Report Error'&&/no reagent/i.test(e.text));
+    const perDay=strips.length/Math.max(1,new Set(strips.map(e=>dayOf(e.t))).size);
+    for(const [name,list] of groupBy(ev.filter(e=>e.reagent),e=>e.reagent.name)){
+      const own=list.map((e,i)=>{
+        const p=list[i-1], g=e.reagent, mod=RUNOUT_MODULE[name];
+        const run=p?strips.filter(x=>x.t>p.t&&x.t<=e.t):null;
+        const ranOut=!!mod&&empty.some(x=>x.module.startsWith(mod)&&e.t-x.t>=0&&e.t-x.t<=3600000);
+        let counter=null;   // strips: the analyzer's own count before loading, minus what was left afterwards
+        if(name==='Strip'&&p){ const a=num(p.reagent.left), b=num(g.left), size=num(g.spec); if(a!=null&&b!=null&&size!=null&&b>=size) counter=a-(b-size); }
+        return {unit:u,name,t:e.t,from:p?p.t:null,days:p?(e.t-p.t)/86400000:null,strips:run?run.length:null,
+          samples:run?new Set(run.map(x=>x.sample).filter(Boolean)).size:null,counter,ranOut,size:num(g.spec),lot:p?p.reagent.lot:''};
+      });
+      rows.push(...own);
+      const done=own.filter(r=>r.from!=null&&(name==='Strip'||r.ranOut)).map(r=>r.strips).sort((a,b)=>a-b);
+      const typical=done.length?done[Math.floor((done.length-1)/2)]:null, last=list[list.length-1];
+      const since=strips.filter(x=>x.t>last.t).length;
+      const left=name==='Strip'?(num(last.reagent.left)!=null?Math.max(0,num(last.reagent.left)-since):null):typical!=null?Math.max(0,typical-since):null;
+      const size=num(last.reagent.spec);
+      summary.push({unit:u,name,n:done.length,typical,min:done[0],max:done[done.length-1],
+        ml:name!=='Strip'&&typical&&size?size/typical:null,last:last.t,since,left,daysLeft:left!=null&&perDay?left/perDay:null});
+    }
+  }
+  rows.sort((a,b)=>b.t-a.t); summary.sort((a,b)=>(a.unit+a.name).localeCompare(b.unit+b.name));
+  return {rows,summary};
+}
+const n1=x=>x==null?'—':(+x.toFixed(1)).toString();
+const USE_HEAD=['Analyzer','Item','From (previous replacement)','To (this replacement)','Days','Samples (IDs)','Strip results','Analyzer strip counter','Replaced because'];
+const useRow=r=>[r.unit,r.name,fmtDT(r.from),fmtDT(r.t),r.days.toFixed(1),r.samples,r.strips,r.counter==null?'':r.counter,r.name==='Strip'?'Strips loaded':r.ranOut?'Ran out (No Reagent)':'Before running out / no error'];
+const EST_HEAD=['Analyzer','Item','Full periods measured','Typical samples per load','Range','ml per sample','Last replacement','Samples since','Estimated samples left','Estimated days left'];
+const estRow=r=>[r.unit,r.name,r.n,r.typical==null?'—':r.typical,r.typical==null?'—':r.min+' – '+r.max,r.ml==null?'—':r.ml.toFixed(1),fmtDT(r.last),r.since,r.left==null?'—':r.left,n1(r.daysLeft)];
+// Periods ending inside the chosen dates; the estimate always uses the whole loaded history.
+function useInRange(){
+  const from=$('dFrom').value, to=$('dTo').value;
+  return consumption($('fileSel').value).rows.filter(r=>r.from!=null&&(!from||dayOf(r.t)>=from)&&(!to||dayOf(r.t)<=to));
+}
+// ---------- period of data: what the figures on screen were counted from ----------
+const PERIOD_HEAD=['File','First entry','Last entry','Calendar days','Days with log','Entries'];
+function periodRows(ev){
+  const row=(name,list)=>{ const t=list.filter(e=>e.t!=null); if(!t.length) return null;
+    let a=t[0].t, b=a; const days=new Set(); for(const e of t){ if(e.t<a) a=e.t; if(e.t>b) b=e.t; days.add(dayOf(e.t)); }
+    return [name,fmtDT(a),fmtDT(b),Math.round((Date.parse(dayOf(b))-Date.parse(dayOf(a)))/86400000)+1,days.size,list.length]; };
+  const files=[...groupBy(ev,e=>e.file)].map(([f,a])=>row(f,a)).filter(Boolean);
+  if(files.length>1) files.push(row('All files together',ev));
+  return files;
+}
+const periodCard=ev=>card('Period of data',table(PERIOD_HEAD,periodRows(ev)));
 function reagentView(ev){
   const r=ev.filter(e=>e.reagent);
-  return card('Reagent / strip recharges',table(['Time','Item','Lot','Expiry','Size','Remaining','Status','Operator'],
+  const use=consumption($('fileSel').value);
+  return periodCard(scopeEvents($('fileSel').value))+card('Reagent use — estimate from the whole log, up to its last entry',table(EST_HEAD,use.summary.map(estRow))+
+      '<div class="legend">Counted as strip results (includes re-runs). Diluent figures use only loads that ended with "No Reagent". Strips left = the count at the last loading minus results since. ml per sample assumes a full container was used up, including washes and start-up.</div>')+
+    card('Samples run between replacements',table(USE_HEAD,useInRange().map(useRow)))+
+    card('Reagent / strip recharges',table(['Time','Item','Lot','Expiry','Size','Remaining','Status','Operator'],
       r.slice().reverse().map(e=>{ const exp=parseDate(e.reagent.exp,'dmy'); return [fmtDT(e.t),e.reagent.name,e.reagent.lot,e.reagent.exp,e.reagent.spec,e.reagent.left,exp!=null&&exp<e.t?{html:'<span class="abn">Expired when loaded</span>'}:'',e.who]; })))+
     card('Urine color calculated by analyzer',table(['Color','Count'],countBy(ev,e=>e.color)));
 }
@@ -1061,7 +1127,7 @@ function render(){
   if(!EVENTS.length){ d.innerHTML=skipped+'<div class="welcome"><div class="drop"><b>Drop EU series log files (Log_*.csv) here</b><br><br>Several files or analyzers can be loaded together<br>Source files are not modified; data stays on this computer</div></div>'; return; }
   const ev=filtered();
   document.body.classList.toggle('monthly',VIEW==='monthly');
-  const body=VIEW==='overview'?overview(ev):VIEW==='errors'?errorsView(ev):VIEW==='follow'?followView(ev):VIEW==='valid'?validView(ev):VIEW==='reagent'?reagentView(ev):VIEW==='monthly'?monthlyView():VIEW==='sample'?sampleView(ev):VIEW==='around'?aroundView():logView(ev);
+  const body=VIEW==='overview'?periodCard(ev)+overview(ev):VIEW==='errors'?errorsView(ev):VIEW==='follow'?followView(ev):VIEW==='valid'?validView(ev):VIEW==='reagent'?reagentView(ev):VIEW==='monthly'?monthlyView():VIEW==='sample'?sampleView(ev):VIEW==='around'?aroundView():logView(ev);
   d.innerHTML='<div id="printHead"><h1>EU series Log Classifier</h1><div class="sub">'+esc(dayOf(ev[0]&&ev[0].t)+' → '+dayOf(ev.length?ev[ev.length-1].t:null))+' · '+esc(FILES.map(f=>f.name).join(', '))+'</div></div>'+skipped+'<div class="dash">'+body+'</div>';
 }
 
@@ -1175,8 +1241,9 @@ function monthlyView(){
   const par=[...groupBy(cur.edits.flatMap(e=>e.changes.map(c=>({p:c.param,s:e.sample}))),x=>x.p)].sort((a,b)=>b[1].length-a[1].length).slice(0,5);
   h+=card('Most edited parameters',table(['Parameter','Times','Samples','% of strip samples'],par.map(([p,a])=>{ const n=new Set(a.map(x=>x.s)).size; return [p,a.length,n,pct(n,cur.strip)]; })));
   h+=card('To follow up — no later validation / edit ('+cur.pending.length+')',table(['Time','Sample ID','Detail'],cur.pending.map(x=>[fmtDT(x.t),sampleLink(x.sample),x.desc]),30));
-  h+=card('Reagent / strip recharges — summary (each recharge is listed in Excel)',table(['Item','Recharges','Lots used'],
-    [...groupBy(cur.refills,e=>e.reagent.name)].map(([n,a])=>[n,a.length,[...new Set(a.map(e=>e.reagent.lot))].join(', ')])));
+  h+=card('Reagent / strip recharges — summary (each recharge is listed in Excel)',table(['Item','Recharges','Samples per load (typical)','Lots used'],
+    [...groupBy(cur.refills,e=>e.reagent.name)].map(([n,a])=>[n,a.length,
+      (c=>c.length?c[Math.floor((c.length-1)/2)]:'—')(consumption(file).rows.filter(r=>r.name===n&&r.from!=null&&monthOf(r.t)===MONTH&&(n==='Strip'||r.ranOut)).map(r=>r.strips).sort((x,y)=>x-y)),[...new Set(a.map(e=>e.reagent.lot))].join(', ')])));
   const byDay=new Map(); cur.ev.filter(e=>e.level!=='info').forEach(e=>byDay.set(+dayOf(e.t).slice(8),(byDay.get(+dayOf(e.t).slice(8))||0)+1));
   const len=new Date(Date.UTC(+MONTH.slice(0,4),+MONTH.slice(5),0)).getUTCDate();
   h+=card('Daily issues (Action + Watch)',hist(Array.from({length:len},(_,i)=>[String(i+1),byDay.get(i+1)||0])));
@@ -1190,12 +1257,14 @@ function monthSheets(){
 
 // ---------- Excel ----------
 function sheets(ev){
-  return [{name:'Summary',rows:[['Item','Value','Note'],...kpiList(ev),[],['Category','Count'],...countBy(ev,e=>CAT_NAME[e.cat])]},
+  return [{name:'Summary',rows:[PERIOD_HEAD,...periodRows(ev),[],['Item','Value','Note'],...kpiList(ev),[],['Category','Count'],...countBy(ev,e=>CAT_NAME[e.cat])]},
     {name:'Alarm count',rows:(m=>[['Type','Seriousness','Module','Code','Message','Total',...m.periods.map(periodHead)],...m.rows.map(r=>[r.type,seriousness(r.type,r.text),r.module,r.code,r.text,r.total,...r.by])])(alarmMatrix(ev))},
     {name:'Errors and prompts only',rows:[['Module','Code','Message','Times','Median open (min)','Total open (min)','Last seen','Suggestion'],...errorRows(ev).map(r=>[r.module,r.code,r.text,r.n,r.median==null?'':+(r.median/60000).toFixed(1),r.total==null?'':+(r.total/60000).toFixed(1),fmtDT(r.last),r.advice])]},
     {name:'Follow up',rows:[['Time','Sample ID','Category','Detail','Later validation'],...followUps(ev).map(x=>[fmtDT(x.t),x.sample,CAT_NAME[x.cat],x.desc,x.later?fmtDT(x.later):x.sample?'Not found':'No sample ID'])]},
     {name:'Edits',rows:[['Time','Sample ID','Parameter','From','To','Operator'],...ev.flatMap(e=>(e.changes||[]).map(c=>[fmtDT(e.t),e.sample,c.param,c.from,c.to,e.who]))]},
     {name:'Reagent',rows:[['Time','Item','Lot','Expiry','Size','Remaining'],...ev.filter(e=>e.reagent).map(e=>[fmtDT(e.t),e.reagent.name,e.reagent.lot,e.reagent.exp,e.reagent.spec,e.reagent.left])]},
+    {name:'Reagent use',rows:[USE_HEAD,...useInRange().map(useRow)]},
+    {name:'Reagent estimate',rows:[EST_HEAD,...consumption($('fileSel').value).summary.map(estRow)]},
     {name:'Classified log',rows:[['Time','Level','Category','Summary','Module','Code','Sample ID','Detail','Operator','File'],...ev.slice(0,1000000).map(e=>[fmtDT(e.t),LEVELS[e.level],CAT_NAME[e.cat],e.sum,e.module,e.code,e.sample,e.det.slice(0,32000),e.who,e.file])]}];
 }
 $('xlsBtn').onclick=()=>{ if(!EVENTS.length) return;
