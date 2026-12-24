@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EU series Log Classifier</title>
+<style>
+:root{--bg:#eef2f6;--panel:#fff;--ink:#16232e;--muted:#64757f;--accent:#0b5cad;--accent2:#1f8a4c;--danger:#c0392b;--warn:#d35400;--line:#d9e1e8;--chip:#f1f6fb;--shadow:0 6px 24px rgba(18,28,42,.09)}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Roboto,-apple-system,sans-serif;color:var(--ink);background:var(--bg);height:100vh;overflow:hidden}
+.app{display:grid;grid-template-rows:auto auto 1fr;height:100vh;min-height:0}
+header{background:var(--panel);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header h1{font-size:16px;margin:0;font-weight:700}header h1 span{color:var(--muted);font-weight:500;font-size:12px}
+.controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-left:auto}
+button,label.filebtn{border:1px solid #b9c7d2;background:#fff;border-radius:8px;padding:7px 11px;font:inherit;cursor:pointer}
+button.primary,label.filebtn{background:var(--accent);border-color:var(--accent);color:#fff}
+button:disabled{opacity:.5;cursor:not-allowed}
+input[type=file]{display:none}
+.stats{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:8px 16px;background:var(--panel);border-bottom:1px solid var(--line);flex:0 0 auto}
+.chip{background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:4px 11px;font-size:12px;color:var(--muted);flex:0 0 auto;align-self:center;white-space:nowrap;line-height:1.5}
+.chip b{color:var(--ink);font-size:13px}
+.main{display:grid;grid-template-columns:340px 1fr;min-height:0;overflow:hidden}
+.side{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.side .box{padding:10px 12px;border-bottom:1px solid var(--line)}
+.side input[type=text]{width:100%;padding:7px 9px;border:1px solid #b9c7d2;border-radius:8px;font:inherit}
+.filters{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:var(--muted)}
+.filters label{display:flex;align-items:center;gap:4px;cursor:pointer}
+.seg{display:inline-flex;border:1px solid #b9c7d2;border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;padding:5px 10px;font-size:12px;background:#fff}
+.seg button.on{background:var(--accent);color:#fff}
+.list{overflow:auto;flex:1;min-height:0}
+.item{padding:9px 12px;border-bottom:1px solid #eef2f5;cursor:pointer;display:flex;flex-direction:column;gap:3px}
+.item:hover{background:#f6fafd}.item.sel{background:#e7f1fb;border-left:3px solid var(--accent)}
+.item .bc{font-weight:700;font-size:13px;font-family:Consolas,monospace}
+.item .meta{font-size:11px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap}
+.badges{display:flex;gap:4px;flex-wrap:wrap}
+.b{font-size:10px;padding:1px 6px;border-radius:6px;font-weight:600}
+.b.ok{background:#e5f5ec;color:var(--accent2)}.b.stat{background:#fdeee2;color:var(--warn)}
+.b.qc{background:#eef0f2;color:#556}.b.rerun{background:#fdf3e0;color:#a86b00}.b.err{background:#fbe6e3;color:var(--danger)}
+.b.noresult{background:#f3f3f4;color:#889}
+.detail{overflow:auto;padding:16px 20px}
+.welcome{display:flex;align-items:center;justify-content:center;height:100%;color:var(--muted);text-align:center;padding:40px}
+.welcome .drop{border:2px dashed #b9c7d2;border-radius:16px;padding:40px 50px;max-width:520px}
+.dhead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:14px}
+.dhead h2{margin:0;font-size:20px;font-family:Consolas,monospace}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-bottom:16px}
+.kv .c{background:#fbfdff;border:1px solid var(--line);border-radius:9px;padding:7px 10px}
+.kv .k{font-size:11px;color:var(--muted)}.kv .v{font-size:13px;font-weight:600}
+h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:18px 0 8px}
+.tl{position:relative;margin-left:10px;border-left:2px solid var(--line);padding-left:0}
+.ev{position:relative;padding:0 0 12px 22px}
+.ev:before{content:"";position:absolute;left:-7px;top:3px;width:12px;height:12px;border-radius:50%;background:#fff;border:2px solid var(--accent)}
+.ev.in:before{border-color:var(--accent2)}
+.ev.err:before{border-color:var(--danger)}
+.ev .row1{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ev .t{font-family:Consolas,monospace;font-size:12px;color:var(--muted)}
+.ev .dir{font-size:10px;padding:1px 6px;border-radius:6px;font-weight:600;background:#eaf2fb;color:var(--accent)}
+.ev .dir.in{background:#e5f5ec;color:var(--accent2)}
+.ev .mt{font-weight:700;font-size:13px}
+.ev .delta{font-size:11px;color:#98a6b0}
+.ev .sub{font-size:12px;color:#4a5b66;margin-top:2px}
+.ev pre{background:#0f2231;color:#cfe3f2;border-radius:8px;padding:9px 11px;overflow:auto;font-size:11px;margin:6px 0 0;white-space:pre-wrap;word-break:break-all;display:none}
+.ev.open pre{display:block}
+.ev .toggle{font-size:11px;color:var(--accent);cursor:pointer;user-select:none}
+.route{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.route .stop{background:#fbfdff;border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px}
+.route .stop b{font-family:Consolas,monospace}
+.route .arrow{color:#b9c7d2}
+.tat{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.tat .c{background:#fbfdff;border:1px solid var(--line);border-radius:9px;padding:8px 10px}
+.tat .k{font-size:11px;color:var(--muted)}.tat .v{font-size:15px;font-weight:700}
+.tests-t{width:100%;border-collapse:collapse;font-size:12px}
+.tests-t th,.tests-t td{text-align:left;padding:5px 8px;border-bottom:1px solid #eef2f5}
+.tests-t th{color:var(--muted);font-weight:600;font-size:11px;text-transform:uppercase}
+.abn{color:var(--danger);font-weight:700}
+#progress{height:3px;background:var(--accent);width:0;transition:width .2s;position:fixed;top:0;left:0;z-index:9}
+.hint{color:#8aa0b0}
+#printHead{display:none}
+@media print{
+  @page{size:A4 portrait;margin:12mm}
+  body{background:#fff;height:auto;overflow:visible}
+  .app{display:block;height:auto}
+  header,.side,#statusMsg,.seg,#viewSeg{display:none!important}
+  .stats{border:0;padding:0 0 6px;display:flex!important}
+  .main{display:block}
+  .detail{overflow:visible;padding:0}
+  #printHead{display:block;margin-bottom:10px;border-bottom:2px solid #0b5cad;padding-bottom:8px}
+  #printHead h1{margin:0;font-size:17pt;color:#0b5cad}
+  #printHead .sub{font-size:9pt;color:#5f7180;margin-top:3px}
+  .card,.kpi{break-inside:avoid;page-break-inside:avoid;box-shadow:none}
+  .card{margin-bottom:10px}
+  .kpis{grid-template-columns:repeat(4,1fr)}
+  .tbl{font-size:8pt}.tbl th{font-size:7.5pt}
+  .hist{height:105px}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+.warnv{color:#a86b00;font-weight:600}
+.daysep{display:flex;align-items:center;gap:8px;margin:14px 0 8px -22px;font-size:11px;font-weight:700;
+  color:var(--accent);text-transform:uppercase;letter-spacing:.06em}
+.daysep:before{content:"";width:9px;height:9px;border-radius:50%;background:var(--accent)}
+.daysep span.d{font-weight:500;color:var(--muted);text-transform:none;letter-spacing:0}
+.stop.newday{border-color:var(--accent);box-shadow:0 0 0 2px rgba(11,92,173,.09)}
+.dash{display:flex;flex-direction:column;gap:18px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:10px 12px}
+.kpi .k{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.kpi .v{font-size:22px;font-weight:700;line-height:1.25}
+.mgr .kpis{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.mgr .kpi{padding:16px 18px}
+.mgr .kpi .v{font-size:34px}
+.mgr .kpi .k{font-size:12px}
+.mgr .kpi .s{font-size:12px}
+.kpi .s{font-size:11px;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:12px 14px}
+.card h4{margin:0 0 10px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.hist{display:flex;align-items:stretch;gap:4px;height:150px;padding-top:4px;border-bottom:1px solid var(--line)}
+.hist .col{flex:1 1 0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;min-width:0}
+.hist .barwrap{width:100%;flex:1 1 auto;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-height:0}
+.hist .bar{width:100%;background:linear-gradient(180deg,#3f80c9,var(--accent));border-radius:3px 3px 0 0;min-height:3px}
+.hist .col:hover .bar{background:linear-gradient(180deg,#2e6fb8,#083f7d)}
+.hist .lb{font-size:9px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;flex:0 0 auto}
+.hist .ct{font-size:10px;color:var(--ink);font-weight:700;flex:0 0 auto;line-height:1.3;padding-bottom:1px}
+.tbl{width:100%;border-collapse:collapse;font-size:12px}
+.tbl th,.tbl td{text-align:left;padding:6px 8px;border-bottom:1px solid #eef2f5;vertical-align:middle}
+.tbl th.n{text-align:right}
+.tbl td:first-child,.tbl th:first-child{white-space:nowrap}
+.tbl th{color:var(--muted);font-weight:600;font-size:11px;text-transform:uppercase}
+.tbl td.n{text-align:right;font-variant-numeric:tabular-nums}
+.minibar{height:7px;border-radius:99px;background:#eef3f8;overflow:hidden;min-width:60px}
+.minibar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:1100px){.grid2{grid-template-columns:1fr}}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-top:6px}
+.notice{background:#fff8ec;border:1px solid #f0d9a8;border-radius:8px;padding:8px 12px;font-size:12px;color:#6b5420}
+.tblwrap{max-height:420px;overflow:auto}
+
+.app{grid-template-rows:auto auto 1fr}
+.main{display:block;overflow:hidden;min-height:0;grid-row:3}.detail{height:100%}
+.bar2{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:8px 16px;background:#fff;border-bottom:1px solid var(--line)}
+.bar2 input,.bar2 select,.card select{padding:6px 8px;border:1px solid #b9c7d2;border-radius:8px;font:inherit}
+.bar2 label{font-size:12px;color:var(--muted)}
+#tabs button{padding:7px 12px}
+.tbl tr.click{cursor:pointer}.tbl tr.click:hover td{background:#f6fafd}
+.tbl td:first-child{white-space:nowrap}
+.sev{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:600;white-space:nowrap;color:var(--ink)}
+.sev.action{background:#f8dede;box-shadow:inset 0 0 0 1px #d03b3b}.sev.watch{background:#fdeecb;box-shadow:inset 0 0 0 1px #c98a00}.sev.info{background:#eef1f4;color:var(--muted)}
+.tbl tr.lv-action td:first-child{border-left:4px solid #d03b3b}.tbl tr.lv-watch td:first-child{border-left:4px solid #fab219}.tbl tr.lv-action td{background:#fdf4f4}
+.kpi{border-top:4px solid #c4ced6}.kpi.action{border-top-color:#d03b3b;background:#fdf4f4}.kpi.watch{border-top-color:#fab219}
+.legend{display:flex;gap:16px;font-size:12px;color:var(--muted);margin-bottom:8px;flex-wrap:wrap}
+.sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.sw.action,.seg-a{background:#d03b3b}.sw.watch,.seg-w{background:#fab219}
+.cols{display:flex;gap:2px;align-items:stretch;height:170px}
+.cols .c{flex:1;display:flex;flex-direction:column;min-width:0}.cols .plot{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;align-items:center}
+.cols .plot div[class^=seg]{width:70%;max-width:24px;flex:0 0 auto}.cols .plot div[class^=seg]:first-of-type{border-radius:4px 4px 0 0}
+.cols .plot{min-height:0;height:140px}.cols .n{font-size:10px}.cols .lb{font-size:9px;text-align:center;color:var(--muted);white-space:nowrap}
+.click{cursor:pointer}.cols .c.click:hover{background:#f1f6fb}
+.heat{display:grid;grid-template-columns:36px repeat(24,1fr);gap:2px;font-size:10px;text-align:center;margin-bottom:6px}
+.heat .hh,.heat .dd{color:var(--muted)}.heat .dd{text-align:left;align-self:center}
+.heat .cell{background:#f2f4f6;border-radius:3px;line-height:22px;height:22px;overflow:hidden}.heat .cell.click:hover{outline:2px solid #16232e}
+.stack,.inbar{display:flex;align-items:center;gap:2px}.stack span,.inbar span{height:12px;border-radius:2px;display:inline-block}
+.stack b,.inbar b{margin-left:6px}.inbar span{background:#2a78d6}
+.start{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.st{display:flex;gap:10px;padding:10px 12px;border:1px solid var(--line);border-left:5px solid #fab219;border-radius:10px;cursor:pointer}
+.st.action{border-left-color:#d03b3b;background:#fdf4f4}.st:hover{box-shadow:var(--shadow)}.st .num{font-size:20px;font-weight:700;color:var(--muted)}.st .s{font-size:12px;color:var(--muted)}
+.mini{padding:2px 9px;font-size:11px;white-space:nowrap}.tbl tr.this td{background:#f8dede!important;font-weight:700}
+.hot{display:inline-block;min-width:22px;padding:0 6px;border-radius:4px;text-align:center}
+.toolrow{display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap}.pill{border-radius:999px}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.sev.t-error,.sw.t-error{background:#d03b3b;color:#fff}
+.sev.t-message,.sw.t-message{background:#f59a5b;color:#16232e}
+.sev.t-alert,.sw.t-alert{background:#ffe08a;color:#16232e}
+/* compact monthly print: long tables flow across pages instead of jumping to a new one */
+@media print{
+.monthly .card{break-inside:auto;page-break-inside:auto;padding:8px 10px;margin-bottom:8px}
+.monthly .card h4{break-after:avoid;margin:0 0 4px}.monthly .tbl tr,.monthly .hist,.monthly .sign{break-inside:avoid}
+.monthly .tbl td,.monthly .tbl th{padding:2px 6px;line-height:1.25}.monthly .hl{line-height:1.4;font-size:9.5pt}
+.monthly .hint,.monthly .notice{font-size:8pt;margin:4px 0}.monthly .hist{height:80px}.monthly textarea{height:52px}.monthly .sign{margin-top:14px}
+}
+/* purple base theme; red and amber stay reserved for severity */
+:root{--accent:#6b3fb8;--bg:#f3f0fa;--line:#e1d9f1;--chip:#f5f1fc}
+header{background:linear-gradient(90deg,#4a2a8a,#7a4cc8);border-bottom:0}
+header h1,header h1 span{color:#fff}
+header h1 span.by{font-weight:700;letter-spacing:.04em}
+header .seg:empty{display:none}
+header h1 .lab{display:inline-block;background:#eceef0;color:#14823b;padding:2px 9px;border-radius:6px;font-weight:800;margin-left:3px}
+header button,header label.filebtn{border-color:#d9cdf3}
+header label.filebtn{background:#fff;color:#4a2a8a}
+.kpi{border-color:#e1d9f1;border-top:4px solid #8f6adc;background:#faf8fe}
+.kpi.action{border-top-color:#d03b3b;background:#fdf4f4}.kpi.watch{border-top-color:#fab219}
+.card h4{color:#4a2a8a}
+.tbl tr.click:hover td,.cols .c.click:hover{background:#f5f1fc}
+.inbar span{background:#8f6adc}
+.hist .bar{background:linear-gradient(180deg,#9c78e0,var(--accent))}.hist .col:hover .bar{background:linear-gradient(180deg,#8660cc,#4a2a8a)}
+#printHead{border-bottom-color:#6b3fb8}#printHead h1,.dash .rephead h2{color:#4a2a8a}
+.rephead h2{margin:0;color:#0b5cad;font-size:18px}.rephead{margin:4px 0 10px}
+.hl{margin:0;padding-left:18px;line-height:1.7}
+textarea{width:100%;box-sizing:border-box;border:1px solid #b9c7d2;border-radius:8px;padding:8px;font:inherit}
+.sign{display:flex;gap:24px;flex-wrap:wrap;margin-top:28px;font-size:12px}
+@media print{.monbar,.monthly #printHead{display:none!important}.monthly .detail{height:auto}.monthly .tbl td:first-child{white-space:normal}.tblwrap{max-height:none!important;overflow:visible!important}}
+@media print{.bar2{display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header><h1>EU series Log Classifier <span>· Urinalysis operation log</span><span class="ver">&nbsp;· V1.1</span><span class="by">&nbsp;· by <b class="lab">PANTONE LAB</b></span></h1>
+    <div class="controls"><div class="seg" id="tabs"></div>
+      <label class="filebtn">Load logs<input type="file" id="file" multiple accept=".csv,.txt"></label>
+      <button id="xlsBtn">Excel</button><button id="pdfBtn">PDF</button><button id="clearBtn">Clear</button>
+    </div>
+  </header>
+  <div class="bar2">
+    <input type="text" id="search" placeholder="Search sample / message / operator">
+    <input type="date" id="dFrom"> → <input type="date" id="dTo">
+    <select id="fileSel"><option value="">All files / analyzers</option></select>
+    <select id="lvSel"><option value="">All levels</option><option value="action">Action</option><option value="watch">Watch</option><option value="info">Info</option></select>
+    <label><input type="checkbox" id="hideRoutine" checked> Hide routine entries in log list</label>
+    <span id="statusMsg" class="hint"></span>
+  </div>
+  <div class="main"><section class="detail" id="detail"></section></div>
+</div>
+<script>
+// ===================== File reading and format parsers =====================
+// Every parser fills the same data shape so one dashboard serves all analyzers.
+// Patient names / demographics are never read into memory.
+
+function decodeBytes(u8){
+  if(u8[0]===0xFF&&u8[1]===0xFE) return new TextDecoder('utf-16le').decode(u8);
+  if(u8[0]===0xFE&&u8[1]===0xFF) return new TextDecoder('utf-16be').decode(u8);
+  if(u8.length>3&&u8[1]===0&&u8[3]===0) return new TextDecoder('utf-16le').decode(u8);
+  try{ return new TextDecoder('utf-8',{fatal:true}).decode(u8); }catch(e){}
+  try{ return new TextDecoder('gb18030',{fatal:true}).decode(u8); }catch(e){}
+  return new TextDecoder('windows-874').decode(u8);
+}
+
+// Delimited text -> array of rows of trimmed cells. Mindray writes a leading TAB inside many cells.
+function parseTable(text){
+  if(text.charCodeAt(0)===0xFEFF) text=text.slice(1);
+  if(text.indexOf('\r')>=0) text=text.replace(/\r\n?/g,'\n');   // some exports use CR-only line ends
+  const nl=text.indexOf('\n'), first=text.slice(0,nl<0?text.length:nl);
+  const delim=(first.split('\t').length>first.split(',').length)?'\t':',';
+  const rows=[]; const n=text.length; let i=0,row=[];
+  while(i<n){
+    let cell;
+    if(text[i]==='"'){
+      let j=i+1, out='';
+      for(;;){
+        const q=text.indexOf('"',j);
+        if(q<0){ out+=text.slice(j); j=n; break; }
+        if(text[q+1]==='"'){ out+=text.slice(j,q+1); j=q+2; continue; }
+        out+=text.slice(j,q); j=q+1; break;
+      }
+      cell=out; i=j;
+      while(i<n&&text[i]!==delim&&text[i]!=='\n') i++;
+    } else {
+      let j=i; while(j<n&&text[j]!==delim&&text[j]!=='\n') j++;
+      cell=text.slice(i,j); i=j;
+    }
+    row.push(cell.trim());
+    if(i>=n) break;
+    if(text[i]==='\n'){ if(row.length>1||row[0]!=='') rows.push(row); row=[]; }
+    i++;
+  }
+  if(row.length>1||(row.length&&row[0]!=='')) rows.push(row);
+  return rows;
+}
+
+// ---------- dates ----------
+// Exports follow the PC's regional setting, so day/month order is detected per file.
+const MONTHS={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
+function dateOrder(samples){
+  let dmy=false,mdy=false;
+  for(const s of samples){
+    const m=/^(\d{1,2})[\/-](\d{1,2})[\/-]\d{2,4}/.exec(s||'');
+    if(!m) continue;
+    if(+m[1]>12) dmy=true; if(+m[2]>12) mdy=true;
+  }
+  return {order:(mdy&&!dmy)?'mdy':'dmy', sure:dmy!==mdy, seen:dmy||mdy};
+}
+function mkTs(y,mo,d,h,mi,s){
+  y=+y; if(y<100) y+=2000; if(y>2400) y-=543;
+  if(mo<1||mo>12||d<1||d>31) return null;
+  return Date.UTC(y,mo-1,d,h||0,mi||0,s||0);
+}
+function parseDate(str,order,timeStr){
+  if(!str) return null;
+  let s=String(str).trim(); if(timeStr) s+=' '+String(timeStr).trim();
+  const tm=/(\d{1,2}):(\d{2})(?::(\d{2}))?(?:[.:]\d+)?\s*(AM|PM)?/i.exec(s);
+  let h=0,mi=0,se=0;
+  if(tm){ h=+tm[1]; mi=+tm[2]; se=+(tm[3]||0); const ap=(tm[4]||'').toUpperCase(); if(ap==='PM'&&h<12) h+=12; if(ap==='AM'&&h===12) h=0; }
+  let m;
+  if((m=/^(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})/.exec(s))) return mkTs(m[1],+m[2],+m[3],h,mi,se);
+  if((m=/^(\d{4})(\d{2})(\d{2})(?!\d)/.exec(s))) return mkTs(m[1],+m[2],+m[3],h,mi,se);
+  if((m=/^(\d{1,2})[\/-]([A-Za-z]{3})[\/-](\d{2,4})/.exec(s))) return mkTs(m[3],MONTHS[m[2].toLowerCase()]||0,+m[1],h,mi,se);
+  if((m=/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{2,4})/.exec(s)))
+    return order==='mdy'?mkTs(m[3],+m[1],+m[2],h,mi,se):mkTs(m[3],+m[2],+m[1],h,mi,se);
+  return null;
+}
+const toNum=v=>{ if(v==null) return null; const m=/^\s*[<>≤≥]?\s*(-?\d+(?:\.\d+)?)\s*[*↑↓HL]?\s*$/.exec(String(v)); return m?+m[1]:null; };
+
+// ---------- shared helpers ----------
+// Blank, repeatability and carry-over runs are instrument checks, not patient samples.
+// IDs seen on EU series: ChemBlank1, SedBlank1, ChemRepeat1, SedRepeat200R1, SedCarryOver1.
+function verifOf(id){
+  const m=/^(Chem|Sed)(?:(Blank|CarryOver)(\d+)|Repeat(?:(\d+)R)?(\d+))$/i.exec(id||'');
+  if(!m) return null;
+  return {section:/^sed/i.test(m[1])?'Sediment':'Chemistry',kind:m[2]?(/blank/i.test(m[2])?'Blank':'Carry-over'):'Repeatability',level:m[4]||'',n:+(m[3]||m[5])};
+}
+const newData=()=>({results:[],verif:[],qc:[],cal:[],events:[],bottles:[],temps:[],files:[],notes:[]});
+const colIndex=(h,...names)=>{ for(const n of names){ const i=h.indexOf(n); if(i>=0) return i; } return -1; };
+const cell=(r,i)=>i>=0?(r[i]||''):'';
+
+const ABN_HIGH=/^(h|high|↑|↑!|hh)$/i, ABN_LOW=/^(l|low|↓|↓!|ll)$/i, RANGE_OUT=/^[<>]$/, INFO_FLAG=/^(ext|n)$/i;
+function splitFlags(s){ return String(s||'').split(/[,;\x01]+/).map(x=>x.trim()).filter(Boolean); }
+function classify(flags){
+  let abn='', tech=[];
+  for(const f of flags){
+    if(ABN_HIGH.test(f)) abn='H'; else if(ABN_LOW.test(f)) abn='L';
+    else if(RANGE_OUT.test(f)) abn=abn||f;
+    else if(!INFO_FLAG.test(f)) tech.push(f);
+  }
+  return {abn,tech};
+}
+function mkResult(o){
+  const c=classify(o.flags||[]);
+  o.abn=o.abn||c.abn; o.tech=o.tech||c.tech; o.num=toNum(o.value); return o;
+}
+
+// ---------- Mindray BS / CL "SampleResult" ----------
+function detectSampleResult(rows){
+  const h=rows[0]||[];
+  return h[0]==='Type' && h.indexOf('Sample ID')>=0 && (h.indexOf('Test')>=0||h.indexOf('Chemistry')>=0);
+}
+function parseSampleResult(rows,D,file){
+  const h=rows[0];
+  const iType=0, iSid=colIndex(h,'Sample ID'), iBc=colIndex(h,'Bar Code'), iTest=colIndex(h,'Test','Chemistry'),
+    iRes=colIndex(h,'Final Result','Result'), iOrig=colIndex(h,'Original Result','Actu. Result'), iUnit=colIndex(h,'Unit'), iFlag=colIndex(h,'Flag'),
+    iRange=colIndex(h,'Ref Range'), iRun=colIndex(h,'Test Time','Run Date'), iOrd=colIndex(h,'Order Date','Ordering Date'),
+    iRlu=colIndex(h,'RLU'), iReac=colIndex(h,'Reac Mark'), iStype=colIndex(h,'Sample Type','Samp Type'), iMdl=colIndex(h,'Mdl'),
+    iRLot=colIndex(h,'R. Lot No.','Lot No.'), iCalT=colIndex(h,'Cal Date/Time');
+  const body=rows.slice(1);
+  const ord=dateOrder(body.map(r=>cell(r,iRun)).concat(body.map(r=>cell(r,iOrd))));
+  for(const r of body){
+    const test=cell(r,iTest); if(!test) continue;
+    const type=cell(r,iType);
+    const ot=parseDate(cell(r,iOrd),ord.order), t=parseDate(cell(r,iRun),ord.order)??ot;
+    const value=cell(r,iRes)||cell(r,iOrig);
+    const flags=splitFlags(cell(r,iFlag));
+    if(/^(qc|c)$/i.test(type)){
+      D.qc.push({src:'result',t,test,control:cell(r,iSid)||'Control',lot:cell(r,iBc),value,num:toNum(value),mean:null,sd:null,unit:cell(r,iUnit),flag:flags.join(','),file});
+      continue;
+    }
+    if(/^(cal|s|calibrator)$/i.test(type)) continue;
+    const bc=cell(r,iBc), sid=cell(r,iSid);
+    const day=t?new Date(t).toISOString().slice(0,10):'';
+    D.results.push(mkResult({t,orderT:ot,hasOrderTime:/:/.test(cell(r,iOrd)),
+      sample:bc||sid||'(no id)', key:bc?bc:(sid+'@'+day), sid, test, value, orig:cell(r,iOrig), unit:cell(r,iUnit),
+      flags, range:cell(r,iRange), stat:/^(e|extra urgent|stat|emergency)$/i.test(type),
+      stype:cell(r,iStype), rlu:toNum(cell(r,iRlu)), reac:cell(r,iReac), module:cell(r,iMdl), rlot:cell(r,iRLot),
+      calT:parseDate(cell(r,iCalT),ord.order), file}));
+  }
+  noteOrder(D,file,ord);
+}
+function noteOrder(D,file,ord){
+  if(ord.seen===false && ord.order==='dmy') D.notes.push(file+': dates could be day/month or month/day; read as day/month.');
+}
+
+// ---------- QC export (BS / CL) ----------
+function detectQcData(rows){ const h=rows[0]||[]; return h.indexOf('Set Mean')>=0 && h.indexOf('Result')>=0 && h.indexOf('Run Date/Time')>=0; }
+function parseQcData(rows,D,file){
+  const h=rows[0];
+  const iTest=colIndex(h,'Chem','Chemistry'), iCtl=colIndex(h,'Control Name','Control'), iMean=h.indexOf('Set Mean'),
+    iRes=colIndex(h,'Result'), iUnit=colIndex(h,'Unit'), iFlag=colIndex(h,'Flag'), iRun=colIndex(h,'Run Date/Time'), iSt=colIndex(h,'Sample Type');
+  const iLot=h.lastIndexOf('Lot No.',iMean); // the lot column next to the control name
+  const ord=dateOrder(rows.slice(1).map(r=>cell(r,iRun)));
+  for(const r of rows.slice(1)){
+    const test=cell(r,iTest); if(!test) continue;
+    const value=cell(r,iRes);
+    D.qc.push({src:'qc',t:parseDate(cell(r,iRun),ord.order),test,control:cell(r,iCtl),lot:cell(r,iLot),value,num:toNum(value),
+      mean:toNum(cell(r,iMean)),sd:toNum(cell(r,iMean+1)),unit:cell(r,iUnit),flag:cell(r,iFlag),file});
+  }
+  noteOrder(D,file,ord);
+}
+
+// ---------- Calibration export ----------
+function detectCal(rows){ const h=rows[0]||[]; return h.indexOf('Cal Status')>=0 && h.indexOf('Cal Date/Time')>=0; }
+function parseCal(rows,D,file){
+  const h=rows[0];
+  const iTest=colIndex(h,'Test','Chem','Chemistry'), iStat=colIndex(h,'Cal Status'), iDate=colIndex(h,'Cal Date/Time'), iFlag=colIndex(h,'Flag'),
+    iK=colIndex(h,'K(Slope)','K'), iR0=colIndex(h,'R0'), iCal=colIndex(h,'Calibrator'), iConc=colIndex(h,'Concentration'), iResp=colIndex(h,'Response'),
+    iRLot=colIndex(h,'R. Lot No.','Lot No.'), iModel=colIndex(h,'Math Model');
+  const ord=dateOrder(rows.slice(1).map(r=>cell(r,iDate)));
+  let last=null;
+  for(const r of rows.slice(1)){
+    const test=cell(r,iTest)||(last&&last.test); if(!test) continue;
+    if(!cell(r,iDate)&&!cell(r,iStat)) continue;        // extra calibrator level rows
+    last={test,t:parseDate(cell(r,iDate),ord.order),status:cell(r,iStat),flag:cell(r,iFlag),k:cell(r,iK),r0:cell(r,iR0),
+      calibrator:cell(r,iCal),conc:cell(r,iConc),response:cell(r,iResp),rlot:cell(r,iRLot),model:cell(r,iModel),file};
+    D.cal.push(last);
+  }
+}
+
+// ---------- CL daily clean / clog check ----------
+function detectClog(rows){ const h=rows[0]||[]; return h.indexOf('Standard_Value')>=0 && h.indexOf('Conclusion')>=0; }
+function parseClog(rows,D,file){
+  const h=rows[0], iD=h.indexOf('Date'), iT=h.indexOf('Time'), iS=h.indexOf('Step'), iC=h.indexOf('Conclusion');
+  for(const r of rows.slice(1)){
+    const ok=/pass/i.test(cell(r,iC));
+    D.events.push({t:parseDate(cell(r,iD),'dmy',cell(r,iT)),source:'Daily clog check',code:'Step '+cell(r,iS),
+      msg:'Clog check '+cell(r,iC)+' (standard '+cell(r,h.indexOf('Standard_Value'))+', data '+cell(r,h.indexOf('Data_1'))+' / '+cell(r,h.indexOf('Data_2'))+')',
+      level:ok?'info':'error',who:'',file});
+  }
+}
+
+// ---------- Hematology: sample export / review / rule debugging (one or two header rows) ----------
+const HEMA_PARAMS=['WBC','Neu#','Lym#','Mon#','Eos#','Bas#','IMG#','Neu%','Lym%','Mon%','Eos%','Bas%','IMG%','RBC','HGB','HCT','MCV','MCH','MCHC','RDW-CV','RDW-SD',
+  'PLT','MPV','PDW','PCT','P-LCC','P-LCR','IPF','RET#','RET%','IRF','NRBC#','NRBC%','CRP','hs-CRP','SAA','ESR','HbA1c(NGSP)','WBC-BF','RBC-BF'];
+const splitUnit=n=>{ const m=/^(.*?)\(([^()]*)\)$/.exec(n); return (m&&HEMA_PARAMS.indexOf(n)<0)?{name:m[1],unit:m[2]}:{name:n,unit:''}; };
+function hemaHeader(rows){
+  for(let k=0;k<Math.min(3,rows.length);k++){
+    const names=rows[k].map(c=>splitUnit(c).name);
+    if(names.indexOf('Sample ID')>=0 && names.indexOf('WBC')>=0) return k;
+  }
+  return -1;
+}
+function detectHema(rows){ return hemaHeader(rows)>=0; }
+function parseHema(rows,D,file){
+  const k=hemaHeader(rows), h=rows[k].map(c=>splitUnit(c));
+  const names=h.map(x=>x.name), i=n=>names.indexOf(n);
+  const iSid=i('Sample ID'), iTime=i('Time of analysis')>=0?i('Time of analysis'):i('Test Time'), iDate=i('Date of Analysis'), iOrd=i('Order Time'),
+    iSn=i('SN.')>=0?i('SN.'):i('Analyzer'), iPanel=i('Test Panel'), iMode=i('Sample Mode'), iRule=i('Rule Record'), iConc=i('Conclusion'),
+    iRel=i('Rule-Related'), iFlag=i('Flag');
+  const params=HEMA_PARAMS.map(n=>({n,c:i(n)})).filter(p=>p.c>=0);
+  const flagCols=names.map((n,c)=>({n,c})).filter(x=>/^Flag:/.test(x.n));
+  const body=rows.slice(k+1);
+  const ord=dateOrder(body.map(r=>cell(r,iDate>=0?iDate:iTime)));
+  for(const r of body){
+    const sid=cell(r,iSid); if(!sid) continue;
+    const t=iDate>=0?parseDate(cell(r,iDate),ord.order,cell(r,iTime)):parseDate(cell(r,iTime),ord.order);
+    const msgs=[]; flagCols.forEach(f=>splitFlags(cell(r,f.c)).forEach(x=>msgs.push(x)));
+    const meta={t,orderT:parseDate(cell(r,iOrd),ord.order),hasOrderTime:true,sample:sid,key:sid+'@'+(t?new Date(t).toISOString().slice(0,10):''),sid,stat:false,
+      stype:cell(r,iMode),panel:cell(r,iPanel),module:cell(r,iSn),msgs,rule:cell(r,iRule),conclusion:cell(r,iConc),ruleRelated:cell(r,iRel),
+      sampleFlag:cell(r,iFlag),file};
+    for(const p of params){
+      const value=cell(r,p.c); if(!value) continue;
+      const tech=/^\*+$/.test(value)?['Invalid (****)']:[];
+      D.results.push(mkResult(Object.assign({col:p.c,test:p.n,value,unit:h[p.c].unit,flags:[],tech,range:''},meta)));
+    }
+  }
+  noteOrder(D,file,ord);
+}
+
+// ---------- Hematology L-J QC export ----------
+function detectLj(rows){ return rows[0] && rows[0][0]==='File No.' && rows[0].indexOf('Level')>=0; }
+function parseLj(rows,D,file){
+  const info={}; rows[0].forEach((n,c)=>info[n]=cell(rows[1]||[],c));
+  const hk=rows.findIndex(r=>r[1]==='Date'&&r[2]==='Time'); if(hk<0) return;
+  const h=rows[hk];
+  const target=rows.find(r=>r[0]==='Target')||[], limit=rows.find(r=>/^Limit/.test(r[0]))||[];
+  const runs=rows.slice(hk+1).filter(r=>/^\d+$/.test(r[0]));
+  const ord=dateOrder(runs.map(r=>r[1]));
+  const control=[info['Level'],info['QC Test Panel']].filter(Boolean).join(' · ')+' (file '+info['File No.']+')';
+  for(const r of runs){
+    const t=parseDate(r[1],ord.order,r[2]);
+    for(let c=4;c<h.length;c++){
+      if(!h[c]) continue;
+      const value=cell(r,c); if(!value) continue;
+      const u=splitUnit(h[c]);
+      D.qc.push({src:'qc',t,test:u.name,control,lot:info['Lot No.']||'',value,num:toNum(value),mean:toNum(cell(target,c)),sd:null,
+        limit:toNum(cell(limit,c)),unit:u.unit,flag:cell(r,c+1),who:cell(r,3),file});
+    }
+  }
+  noteOrder(D,file,ord);
+}
+
+// ---------- Urine: operation log ----------
+function detectOpLog(rows){ const h=rows[0]||[]; return h.indexOf('Date/Time')>=0 && h.indexOf('Summary')>=0 && h.indexOf('Detail')>=0; }
+const OP_ERROR=/(^|:)\d{5}:|empty|abnormal|fail|error|full|no reagent|no strip|insufficient|blocked|expired|not detected|wrong direction/i;
+function parseOpLog(rows,D,file){
+  const h=rows[0], iD=h.indexOf('Date/Time'), iS=h.indexOf('Summary'), iX=h.indexOf('Detail'), iO=h.indexOf('Operator');
+  const ord=dateOrder(rows.slice(1,3000).map(r=>cell(r,iD)));
+  for(const r of rows.slice(1)){
+    const sum=cell(r,iS), det=cell(r,iX); if(!sum&&!det) continue;
+    const m=/^([A-Z]{2}-[\w]+-\d+):\s*(?:(\d{5}):)?\s*(.*)$/s.exec(det);
+    let source=m?m[1]:'Software', code=sum, msg=det, level='info';
+    if(!/succeeded/i.test(det) && !/^(Manual Validation|Setup Adjustment|System Setup|Export|Search)/i.test(sum) && OP_ERROR.test(det)){
+      level='error'; code=(m&&m[2])?m[2]:sum; if(m) msg=m[3];
+    }
+    const e={t:parseDate(cell(r,iD),ord.order),source,code,msg,level,who:cell(r,iO),kind:sum,file};
+    const ed=/Sample ID\s*:\s*([^,]*),.*?Edit parameter result\s*:\s*(.*)$/s.exec(det);
+    if(ed){
+      // "Name:from->to, Name:from->to"; unchanged and blank-to-blank entries are not edits.
+      const changes=[];
+      for(const part of ed[2].split(/,\s*(?=[^,:>]+:)/)){
+        const c=/^\s*([^:]+):(.*?)->(.*)$/s.exec(part); if(!c) continue;
+        const clean=x=>x.trim().replace(/^""$/,'');
+        const from=clean(c[2]), to=clean(c[3]);
+        if(from!==to) changes.push({param:c[1].trim(),from:from||'(blank)',to:to||'(blank)'});
+      }
+      if(changes.length) e.edit={sample:ed[1].trim(),changes};
+    }
+    if(/^Manual Validation/i.test(sum)) e.validated=true;
+    D.events.push(e);
+  }
+  noteOrder(D,file,ord);
+}
+
+// ---------- Urine: sediment text result ----------
+function detectUrineText(rows){ const h=rows[0]||[]; return h.indexOf('Sample No.')>=0 && h.indexOf('Item name')>=0; }
+function parseUrineText(rows,D,file){
+  const h=rows[0], i=n=>h.indexOf(n);
+  const iT=i('Time'), iNo=i('Sample No.'), iBc=i('Barcode'), iItem=i('Item name'), iRes=i('Result'), iUnit=i('Unit'), iRange=i('Reference Range'), iAbn=i('Abnormal');
+  const ord=dateOrder(rows.slice(1).map(r=>cell(r,iT)));
+  let cur=null;
+  for(const r of rows.slice(1)){
+    if(cell(r,iT)){
+      const t=parseDate(cell(r,iT),ord.order), sid=cell(r,iBc)||('No. '+cell(r,iNo));
+      cur={t,sample:sid,sid,key:sid+'@'+(t?new Date(t).toISOString().slice(0,10):'')};
+    }
+    const test=cell(r,iItem), value=cell(r,iRes); if(!cur||!test||!value) continue;
+    D.results.push(mkResult(Object.assign({test,value,unit:cell(r,iUnit),range:cell(r,iRange),flags:[],abn:cell(r,iAbn)?'A':'',stat:false,group:'Sediment',file},cur)));
+  }
+  noteOrder(D,file,ord);
+}
+
+// ---------- Urine: wide result export (strip + sediment columns) ----------
+const urineHeader=rows=>rows.slice(0,2).findIndex(h=>h.indexOf('Sample ID')>=0 && h.indexOf('Instrument Type')>=0 && h.indexOf('Alarm Messages')>=0);
+function detectUrineWide(rows){ return urineHeader(rows)>=0; }
+function parseUrineWide(rows,D,file){
+  const hk=urineHeader(rows), h=rows[hk];
+  const iSid=h.indexOf('Sample ID'), iD=h.indexOf('Date of Analysis');
+  const sections=[]; h.forEach((n,c)=>{ if(n==='Alarm Messages') sections.push({alarm:c}); });
+  sections.forEach((s,k)=>{
+    let end=h.indexOf('Test Panel',s.alarm+1); if(end<0) end=h.length;
+    s.end=end; s.sediment=k>0;
+    const back=a=>h.lastIndexOf(a,s.alarm);
+    s.time=back('Time of analysis'); s.model=back('Instrument Type'); s.sn=back('Serial No.');
+  });
+  const body=rows.slice(hk+1);
+  const ord=dateOrder(body.map(r=>cell(r,iD)).concat(body.map(r=>cell(r,sections[0]?sections[0].time:-1))));
+  for(const r of body){
+    const sid=cell(r,iSid); if(!sid) continue;
+    const ot=parseDate(cell(r,iD),ord.order);
+    for(const s of sections){
+      const at=parseDate(cell(r,s.time),ord.order); if(!at&&!cell(r,s.model)) continue;
+      const t=at||ot, day=t?new Date(t).toISOString().slice(0,10):'';
+      const alarms=splitFlags(cell(r,s.alarm));
+      for(let c=s.alarm+1;c<s.end;c++){
+        const test=h[c], value=cell(r,c);
+        if(!test||!value||/-[RGBX]$/.test(test)) continue;       // raw reflectance channels
+        const positive=!s.sediment && /(\d\+|\+-|^\++$|^pos)/i.test(value);
+        const verif=verifOf(sid);
+        (verif?D.verif:D.results).push(mkResult({col:c,t,orderT:ot,hasOrderTime:true,sample:sid,sid,key:sid+'@'+day,test,value,unit:'',range:'',flags:[],tech:alarms,
+          abn:positive?'A':'',stat:false,verif,module:[cell(r,s.model),cell(r,s.sn)].filter(Boolean).join(' '),group:s.sediment?'Sediment':'Chemistry',file}));
+      }
+    }
+  }
+  noteOrder(D,file,ord);
+}
+
+// ---------- Blood gas AQC export ----------
+function detectAqc(rows){ const h=rows[0]||[]; return h.indexOf('QCDate')>=0 && h.indexOf('SampleKind')>=0; }
+function parseAqc(rows,D,file){
+  const h=rows[0];
+  const iD=h.indexOf('QCDate'), iT=h.indexOf('QCTime'), iK=h.indexOf('SampleKind'), iSn=h.indexOf('SerialNo');
+  const params=h.map((n,c)=>({n,c})).filter(x=>/_v$/.test(x.n)).map(x=>({name:x.n.replace(/_v$/,''),calc:h.indexOf(x.n.replace(/_v$/,'_calc'))})).filter(p=>p.calc>=0);
+  const ord=dateOrder(rows.slice(1).map(r=>cell(r,iD)));
+  for(const r of rows.slice(1)){
+    const t=parseDate(cell(r,iD),ord.order,cell(r,iT));
+    for(const p of params){
+      const value=cell(r,p.calc); if(value===''||toNum(value)==null) continue;
+      D.qc.push({src:'qc',t,test:p.name,control:'AQC sample kind '+cell(r,iK),lot:'',value,num:toNum(value),mean:null,sd:null,unit:'',flag:'',who:cell(r,iSn),file});
+    }
+  }
+  noteOrder(D,file,ord);
+}
+
+// ---------- Blood culture (FA-N) ----------
+function detectBottles(rows){ const h=rows[0]||[]; return h.indexOf('Bottle Type')>=0 && h.indexOf('Load Time')>=0 && h.indexOf('Final Result')>=0; }
+function parseBottles(rows,D,file){
+  const h=rows[0], i=n=>h.indexOf(n);
+  const body=rows.slice(1);
+  const ord=dateOrder(body.map(r=>cell(r,i('Load Time'))).concat(body.map(r=>cell(r,i('End Time'))),body.map(r=>cell(r,i('Unload Time')))));
+  for(const r of body){
+    const load=parseDate(cell(r,i('Load Time')),ord.order); const res=cell(r,i('Final Result'));
+    if(!load&&!res) continue;
+    D.bottles.push({load,end:parseDate(cell(r,i('End Time')),ord.order),unload:parseDate(cell(r,i('Unload Time')),ord.order),
+      sample:cell(r,i('Sample Barcode'))||cell(r,i('Bottle Barcode')),bottle:cell(r,i('Bottle Barcode')),type:cell(r,i('Bottle Type')),
+      lot:cell(r,i('Lot No.')),volume:cell(r,i('Sample Volume')),pos:cell(r,i('Pos.')),orig:cell(r,i('Original Result')),result:res,
+      reloaded:cell(r,i('Re-loaded')),ttd:toNum(cell(r,i('TTD (H)'))),serial:cell(r,i('Serial No.')),file});
+  }
+  noteOrder(D,file,ord);
+}
+function detectTemp(rows){ const h=rows[0]||[]; return h.length>3 && h[1]===h[2] && /^\d[A-Z]$/.test(h[1]); }
+function parseTemp(rows,D,file){
+  const h=rows[0];
+  for(const r of rows.slice(1)){
+    const m=/^(\d{4})(\d{2})(\d{2})$/.exec(r[0]||''); if(!m) continue;
+    for(let c=1;c+1<h.length;c+=2){
+      const rg=/^([\d.]+)\s*\/\s*([\d.]+)$/.exec(cell(r,c)); if(!rg) continue;
+      D.temps.push({t:mkTs(m[1],+m[2],+m[3]),zone:h[c],low:+rg[1],high:+rg[2],avg:toNum(cell(r,c+1)),file});
+    }
+  }
+}
+// Text software log: [MM-DD HH:MM:SS][uptime] <level Txxxx> message
+const SOFT_RE=/^\[(\d\d)-(\d\d) (\d\d):(\d\d):(\d\d)\]\[[^\]]*\] <(err|war|wrn|warn|cri|fat)[a-z]*\s*(?:T\d+)?>\s?(.*)$/;
+function parseSoftLog(text,D,file){
+  const ym=/(20\d\d)-(\d{1,2})-(\d{1,2})/.exec(file);
+  const year=ym?+ym[1]:new Date().getFullYear();
+  if(!ym) D.notes.push(file+': no year in the file name; assumed '+year+'.');
+  let start=0;
+  while(start<text.length){
+    let e=text.indexOf('\n',start); if(e<0) e=text.length;
+    const line=text.slice(start,e); start=e+1;
+    if(line.indexOf('] <nor')>=0) continue;
+    const m=SOFT_RE.exec(line.replace(/\r$/,'')); if(!m) continue;
+    const msg=m[7].trim();
+    D.events.push({t:mkTs(year,+m[1],+m[2],+m[3],+m[4],+m[5]),source:'Software log',code:msg.split(/[ :"\[]/)[0]||m[6],msg:msg.slice(0,300),
+      level:/^(err|cri|fat)/.test(m[6])?'error':'warning',who:'',file});
+  }
+}
+
+// ---------- registry ----------
+const PARSERS=[
+  {id:'clog',label:'CL daily clog check',detect:detectClog,parse:parseClog},
+  {id:'lj',label:'hematology L-J QC',detect:detectLj,parse:parseLj},
+  {id:'urinewide',label:'urine result export',detect:detectUrineWide,parse:parseUrineWide},
+  {id:'urinetext',label:'urine sediment result',detect:detectUrineText,parse:parseUrineText},
+  {id:'oplog',label:'operation log',detect:detectOpLog,parse:parseOpLog},
+  {id:'aqc',label:'blood gas AQC',detect:detectAqc,parse:parseAqc},
+  {id:'bottles',label:'blood culture sample list',detect:detectBottles,parse:parseBottles},
+  {id:'temp',label:'incubator temperature',detect:detectTemp,parse:parseTemp},
+  {id:'cal',label:'calibration',detect:detectCal,parse:parseCal},
+  {id:'qcdata',label:'QC data',detect:detectQcData,parse:parseQcData},
+  {id:'sample',label:'sample result',detect:detectSampleResult,parse:parseSampleResult},
+  {id:'hema',label:'hematology sample export',detect:detectHema,parse:parseHema}
+];
+// Chemistry and immunology share export layouts; tell them apart by content.
+function disciplineOf(id,rows){
+  const h=rows[0]||[];
+  if(id==='sample') return h.indexOf('RLU')>=0?'immuno':'chem';
+  if(id==='qcdata'){ const i=h.indexOf('Chemistry Type'); if(i>=0 && rows[1] && rows[1][i]==='12') return 'immuno'; return 'chem'; }
+  if(id==='cal') return 'chem';
+  return {clog:'immuno',lj:'hema',hema:'hema',urinewide:'urine',urinetext:'urine',oplog:'urine',aqc:'gas',bottles:'culture',temp:'culture'}[id];
+}
+const LAB_NAMES={chem:'Chemistry',immuno:'Immunology',hema:'Hematology',urine:'Urine',gas:'Blood Gas',culture:'Blood Culture'};
+
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function crc32(u8){let c=0xFFFFFFFF;for(let i=0;i<u8.length;i++)c=CRC[(c^u8[i])&0xFF]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+function enc(str){ if(typeof TextEncoder!=='undefined') return new TextEncoder().encode(str);
+  const b=Buffer.from(str,'utf8'); return new Uint8Array(b.buffer,b.byteOffset,b.length); }
+function zip(files){ // files: [{name, data:Uint8Array}]
+  const chunks=[],central=[]; let off=0;
+  const dv=n=>{const a=new Uint8Array(4);a[0]=n&255;a[1]=(n>>8)&255;a[2]=(n>>16)&255;a[3]=(n>>>24)&255;return a;};
+  const sv=n=>{const a=new Uint8Array(2);a[0]=n&255;a[1]=(n>>8)&255;return a;};
+  const cat=arrs=>{let L=0;arrs.forEach(a=>L+=a.length);const o=new Uint8Array(L);let p=0;arrs.forEach(a=>{o.set(a,p);p+=a.length;});return o;};
+  files.forEach(f=>{
+    const nameB=enc(f.name), c=crc32(f.data), n=f.data.length;
+    const local=cat([dv(0x04034b50),sv(20),sv(0),sv(0),sv(0),sv(0),dv(c),dv(n),dv(n),sv(nameB.length),sv(0),nameB,f.data]);
+    chunks.push(local);
+    central.push(cat([dv(0x02014b50),sv(20),sv(20),sv(0),sv(0),sv(0),sv(0),dv(c),dv(n),dv(n),
+      sv(nameB.length),sv(0),sv(0),sv(0),sv(0),dv(0),dv(off),nameB]));
+    off+=local.length;
+  });
+  const cd=cat(central);
+  const end=cat([dv(0x06054b50),sv(0),sv(0),sv(files.length),sv(files.length),dv(cd.length),dv(off),sv(0)]);
+  return cat([...chunks,cd,end]);
+}
+const xesc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]))
+  .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g,'');
+const col=i=>{let s='';i++;while(i>0){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=(i-m-1)/26;}return s;};
+function sheetXml(rows){
+  let x='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+    '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>';
+  rows.forEach((row,r)=>{
+    x+='<row r="'+(r+1)+'">';
+    row.forEach((v,c)=>{
+      const ref=col(c)+(r+1);
+      if(v==null||v==='') return;
+      // Only real numbers become numeric cells — otherwise barcodes like 006900588622
+      // would lose their leading zeros in Excel.
+      const isNum=(typeof v==='number')&&isFinite(v);
+      const style=r===0?' s="1"':'';
+      if(isNum) x+='<c r="'+ref+'"'+style+'><v>'+Number(v)+'</v></c>';
+      else x+='<c r="'+ref+'" t="inlineStr"'+style+'><is><t xml:space="preserve">'+xesc(v)+'</t></is></c>';
+    });
+    x+='</row>';
+  });
+  return x+'</sheetData></worksheet>';
+}
+function buildXlsx(sheets){ // sheets: [{name, rows:[[...]]}]
+  const files=[];
+  const names=sheets.map((s,i)=>(s.name||('Sheet'+(i+1))).replace(/[\\\/\?\*\[\]:]/g,'').slice(0,31));
+  files.push({name:'[Content_Types].xml',data:enc('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+    '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'+
+    '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'+
+    '<Default Extension="xml" ContentType="application/xml"/>'+
+    '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'+
+    '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+
+    sheets.map((s,i)=>'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join('')+
+    '</Types>')});
+  files.push({name:'_rels/.rels',data:enc('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+
+    '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>'+
+    '</Relationships>')});
+  files.push({name:'xl/workbook.xml',data:enc('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+    '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>'+
+    names.map((n,i)=>'<sheet name="'+xesc(n)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join('')+
+    '</sheets></workbook>')});
+  files.push({name:'xl/_rels/workbook.xml.rels',data:enc('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+
+    sheets.map((s,i)=>'<Relationship Id="rId'+(i+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>').join('')+
+    '<Relationship Id="rId'+(sheets.length+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'+
+    '</Relationships>')});
+  files.push({name:'xl/styles.xml',data:enc('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+    '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'+
+    '<fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts>'+
+    '<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>'+
+    '<fill><patternFill patternType="solid"><fgColor rgb="FF0B5CAD"/><bgColor indexed="64"/></patternFill></fill></fills>'+
+    '<borders count="1"><border/></borders>'+
+    '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'+
+    '<cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'+
+    '<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs>'+
+    '</styleSheet>')});
+  sheets.forEach((s,i)=>files.push({name:'xl/worksheets/sheet'+(i+1)+'.xml',data:enc(sheetXml(s.rows))}));
+  return zip(files);
+}
+
+
+
+// ===================== EU series Log Classifier =====================
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtDT=ms=>ms==null?'—':new Date(ms).toISOString().slice(0,19).replace('T',' ');
+const dayOf=ms=>ms==null?'':new Date(ms).toISOString().slice(0,10);
+const fmtDur=ms=>{ if(ms==null) return '—'; const s=Math.round(ms/1000); if(s<60) return s+' s'; const m=Math.floor(s/60); if(m<60) return m+' min'; const h=Math.floor(m/60); return h<48?h+' h '+(m%60)+' min':(h/24).toFixed(1)+' days'; };
+function groupBy(list,fn){ const m=new Map(); for(const x of list){ const k=fn(x); let a=m.get(k); if(!a) m.set(k,a=[]); a.push(x); } return m; }
+function countBy(list,fn){ const m=new Map(); for(const x of list){ const k=fn(x); if(k!==''&&k!=null) m.set(k,(m.get(k)||0)+1); } return [...m].sort((a,b)=>b[1]-a[1]); }
+
+// ---------- categories ----------
+const CATS=[
+  ['error','Analyzer errors & prompts'],['notrun','Samples not analyzed'],['lis','LIS / communication'],['quality','Sample quality / re-exam'],
+  ['valid','Validation'],['edit','Result edits'],['sample','Sample ID edits / deletions'],['reagent','Reagents / strips'],
+  ['maint','Maintenance / calibration / settings'],['system','Startup, shutdown / users'],['routine','Routine operation'],['other','Other (unclassified)']];
+const CAT_NAME=Object.fromEntries(CATS);
+const LEVELS={action:'Action',watch:'Watch',info:'Info'};
+const BY_SUMMARY={
+  'Report Error':['error','action'],'Error removed':['error','info'],'Analyzer prompt':['error','watch'],'Message cleared':['error','info'],
+  'Suspicious sample':['quality','watch'],'Auto Re-exam':['quality','info'],
+  'Manual Validation':['valid','info'],'Undo Valid.':['valid','watch'],'Validate in advance':['valid','info'],
+  'Setup Adjustment':['edit','info'],'Edit Formed Element result items':['edit','info'],
+  'Edit Sample ID':['sample','watch'],'Delete Sample':['sample','watch'],'Comm.':['lis','info'],
+  'Reagent Recharge':['reagent','info'],'Maintain':['maint','info'],'Analysis Para.':['maint','info'],'Validation Rules':['maint','watch'],'Formed Element Para. Property':['maint','info'],
+  'Threshold Calibrate':['maint','info'],'System Setup':['maint','info'],'Import':['maint','info'],'Synchronize data in threshold table to analyzer':['maint','info'],'Maintenance Setup':['maint','info'],'Color Cali.':['maint','info'],
+  'Startup':['system','info'],'Shutdown':['system','info'],'Login':['system','info'],'Logout':['system','info'],
+  'Sequence':['routine','info'],'Color block calculate result':['routine','info']};
+
+function classifyRow(sum,det){
+  let [cat,level]=BY_SUMMARY[sum]||['other','info'];
+  if(sum==='Message'){
+    if(/LIS/i.test(det)){ cat='lis'; level='watch'; }
+    else if(/not analy[sz]ed|unanaly[sz]ed|unloaded|still have tests/i.test(det)){ cat='notrun'; level='action'; }
+    else { cat='error'; level='watch'; }
+  }
+  if(sum==='Sequence'&&!/succeeded/i.test(det)){ cat='error'; level='watch'; }
+  if(/recharge failed/i.test(det)){ cat='error'; level='action'; }
+  return [cat,level];
+}
+function parseEvent(sum,det){
+  const e={sum,det};
+  [e.cat,e.level]=classifyRow(sum,det);
+  const m=/^\s*((?:UA|EH)-[\w]+-\d+)\s*:\s*(?:(\d{5})\s*:\s*)?([\s\S]*)$/.exec(det);
+  e.module=m?m[1]:''; e.code=m&&m[2]?m[2]:'';
+  e.text=(m?m[3]:det).trim();
+  const sid=/Sample ID\s*[:：]\s*([^,，\r\n\]]+)/.exec(det); e.sample=sid&&sid[1].trim()!=='/'?sid[1].trim():'';
+  if(sum==='Edit Sample ID'){ const r=/->\s*(\S+)/.exec(det); if(r) e.newId=r[1]; }
+  if(sum==='Message'){
+    const d=/Description:\s*([\s\S]*?)\s*(?:,\s*)?Suggestion:\s*([\s\S]*)$/.exec(det);
+    if(d){ e.desc=d[1].trim().replace(/,$/,''); e.hint=d[2].trim(); }
+  }
+  const col=/Urine color:([^,]+),/.exec(det); if(col) e.color=col[1].trim();
+  const ed=/Edit parameter result\s*:\s*([\s\S]*)$/.exec(det);
+  if(ed){
+    e.changes=[];
+    for(const part of ed[1].split(/,\s*(?=[^,:>]+:)/)){
+      const c=/^\s*([^:]+):([\s\S]*?)->([\s\S]*)$/.exec(part); if(!c) continue;
+      const clean=x=>x.trim().replace(/^""$/,'');
+      const from=clean(c[2]), to=clean(c[3]);
+      if(from!==to) e.changes.push({param:c[1].trim(),from:from||'(blank)',to:to||'(blank)'});
+    }
+  }
+  if(sum==='Reagent Recharge'){
+    const g=/^([^;]+);\s*Lot No\.:([^;]*);\s*Expiration Date:([^;]*);\s*Specification:([^;]*);\s*Remaining:(.*)$/.exec(det);
+    if(g) e.reagent={name:g[1].trim(),lot:g[2].trim(),exp:g[3].trim(),spec:g[4].trim(),left:g[5].trim()};
+  }
+  return e;
+}
+// General first checks, matched on message wording. Not a substitute for the service manual.
+const ADVICE=[
+  [/no reagent/i,'Check reagent/diluent levels and refill before peak hours'],
+  [/no strip|strip tray empty|wrong direction/i,'Refill test strips and check strip orientation'],
+  [/waste box full/i,'Empty the strip waste box on a fixed schedule'],
+  [/autoloader|track action/i,'Check the track for obstructions and rack placement'],
+  [/tube detection sensor/i,'Check for a stuck tube and clean the feeding channel sensor'],
+  [/position calibration/i,'If it recurs, ask service to check the channel'],
+  [/rinsing|wash/i,'Check wash solution and run rinse maintenance'],
+  [/communication/i,'Check the cable/connection between analyzer and PC'],
+  [/LIS/i,'Check the LIS connection and any unsent results'],
+  [/removed/i,'Confirm that samples in the removed rack were completed'],
+  [/not initiated/i,'Restart per procedure; call service if it persists']];
+const adviceFor=t=>{ const a=ADVICE.find(x=>x[0].test(t)); return a?a[1]:''; };
+
+// ---------- loading ----------
+let EVENTS=[], FILES=[], SKIPPED=[], VIEW='overview', CAT='', SAMPLE='';
+function parseLog(text,file){
+  const rows=parseTable(text), h=rows[0]||[];
+  const iD=h.indexOf('Date/Time'), iS=h.indexOf('Summary'), iX=h.indexOf('Detail'), iO=h.indexOf('Operator');
+  if(iD<0||iS<0||iX<0) return null;
+  const ord=dateOrder(rows.slice(1).map(r=>r[iD]));
+  const out=[];
+  for(const r of rows.slice(1)){
+    const sum=r[iS]||'', det=r[iX]||''; if(!sum&&!det) continue;
+    const e=parseEvent(sum,det); e.t=parseDate(r[iD],ord.order); e.who=iO>=0?(r[iO]||''):''; e.file=file;
+    out.push(e);
+  }
+  return out;
+}
+// Overlapping exports of one instrument repeat rows: keep the largest count seen in any one file.
+function merge(all){
+  const best=new Map();
+  for(const [,list] of groupBy(all,e=>e.file))
+    for(const [k,a] of groupBy(list,e=>e.t+'|'+e.sum+'|'+e.det+'|'+e.who)){ const b=best.get(k); if(!b||a.length>b.length) best.set(k,a); }
+  return [...best.values()].flat().sort((a,b)=>(a.t||0)-(b.t||0));
+}
+async function loadFiles(files){
+  for(const f of [...files].filter(f=>!/^\./.test(f.name))){
+    if(FILES.some(x=>x.id===f.name+'|'+f.size)) continue;
+    $('statusMsg').textContent='Reading '+f.name+' …'; await new Promise(r=>setTimeout(r,15));
+    try{
+      const list=/\.(csv|txt)$/i.test(f.name)?parseLog(decodeBytes(new Uint8Array(await f.arrayBuffer())),f.name):null;
+      if(!list){ SKIPPED.push(f.name); continue; }
+      EVENTS=EVENTS.concat(list); FILES.push({id:f.name+'|'+f.size,name:f.name,n:list.length});
+    }catch(err){ console.error(err); SKIPPED.push(f.name+' (could not read: '+err.message+')'); }
+  }
+  EVENTS=merge(EVENTS); $('statusMsg').textContent='';
+  const keep=$('fileSel').value;
+  $('fileSel').innerHTML='<option value="">All files / analyzers</option>'+FILES.map(f=>`<option>${esc(f.name)}</option>`).join('');
+  $('fileSel').value=keep||'';
+  render();
+}
+
+// ---------- analysis ----------
+function filtered(){
+  const q=$('search').value.trim().toLowerCase(), from=$('dFrom').value, to=$('dTo').value, file=$('fileSel').value, lv=$('lvSel').value;
+  return EVENTS.filter(e=>(!file||e.file===file)&&(!lv||e.level===lv)&&(!from||dayOf(e.t)>=from)&&(!to||dayOf(e.t)<=to)&&
+    (!q||(e.sum+' '+e.det+' '+e.who).toLowerCase().includes(q)));
+}
+// An error lasts from "Report Error" until the matching "Error removed" on the same analyzer.
+function errorEpisodes(ev){
+  const open=new Map(), out=[];
+  for(const e of ev){
+    // A restart ends every pending error, so a later "removed" line must not be paired across it.
+    if(e.sum==='Shutdown'||e.sum==='Startup'){ for(const k of open.keys()) if(k.startsWith(e.file+'|')) open.delete(k); continue; }
+    if(e.sum!=='Report Error'&&e.sum!=='Error removed') continue;
+    const k=e.file+'|'+e.module+'|'+e.code+'|'+e.text;
+    if(e.sum==='Report Error'){ const x={start:e.t,end:null,dur:null,module:e.module,code:e.code,text:e.text,who:e.who,file:e.file}; out.push(x); let a=open.get(k); if(!a) open.set(k,a=[]); a.push(x); }
+    else { const x=(open.get(k)||[]).shift(); if(x){ x.end=e.t; x.dur=e.t-x.start; } }
+  }
+  return out;
+}
+// Samples the software says were not analysed or not sent; "later" = a validation or edit followed.
+function followUps(ev){
+  const later=new Map();
+  for(const e of ev) if(e.cat==='valid'||e.cat==='edit') for(const id of [e.sample]) if(id) later.set(id,e.t);
+  return ev.filter(e=>e.sum==='Message'&&(e.cat==='notrun'||e.cat==='lis')).map(e=>{
+    const l=later.get(e.sample); return {t:e.t,sample:e.sample,cat:e.cat,desc:e.desc||e.text,hint:e.hint||'',later:l!=null&&l>=e.t?l:null,file:e.file};
+  }).reverse();
+}
+const errorRows=ev=>{
+  const eps=errorEpisodes(ev), src=eps.concat(ev.filter(e=>e.sum==='Analyzer prompt').map(e=>({start:e.t,dur:null,module:e.module,code:e.code,text:e.text})));
+  return [...groupBy(src,x=>x.module+'|'+x.code+'|'+x.text)].map(([,a])=>{
+    const d=a.map(x=>x.dur).filter(x=>x!=null).sort((x,y)=>x-y);
+    return {module:a[0].module,code:a[0].code,text:a[0].text,n:a.length,median:d.length?d[Math.floor((d.length-1)/2)]:null,total:d.length?d.reduce((s,x)=>s+x,0):null,
+      open:a.filter(x=>x.end===null).length,last:Math.max(...a.map(x=>x.start||0)),advice:adviceFor(a[0].text)};
+  }).sort((a,b)=>b.n-a.n);
+};
+
+// ---------- blocks ----------
+const card=(t,b)=>`<div class="card"><h4>${esc(t)}</h4>${b}</div>`;
+function table(head,rows,max=500,attr){
+  if(!rows.length) return '<div class="hint" style="font-size:12px">No entries</div>';
+  return '<div class="tblwrap"><table class="tbl"><tr>'+head.map(h=>`<th>${esc(h)}</th>`).join('')+'</tr>'+
+    rows.slice(0,max).map((r,i)=>'<tr'+(attr?attr(i):'')+'>'+r.map(c=>`<td>${(c&&c.html!=null)?c.html:esc(c)}</td>`).join('')+'</tr>').join('')+'</table></div>'+
+    (rows.length>max?`<div class="hint" style="font-size:11px">Showing ${max} of ${rows.length} rows — full list in Excel</div>`:'');
+}
+const sampleLink=id=>id?{html:`<a href="#" data-sample="${esc(id)}">${esc(id)}</a>`}:'';
+function hist(items){
+  const max=Math.max(1,...items.map(x=>x[1]));
+  return '<div class="hist">'+items.map(([l,v])=>`<div class="col" title="${esc(l+': '+v)}"><div class="barwrap"><div class="ct">${v||''}</div><div class="bar" style="height:${v/max*100}%;${v?'':'min-height:0'}"></div></div><div class="lb">${esc(l)}</div></div>`).join('')+'</div>';
+}
+// ---------- colour and drill-down ----------
+// Status colours are reserved for severity and always paired with a symbol and a word.
+const SEV={action:{icon:'▲',label:'Action'},watch:{icon:'●',label:'Watch'},info:{icon:'·',label:'Info'}};
+const badge=l=>({html:`<span class="sev ${l}">${SEV[l].icon} ${SEV[l].label}</span>`});
+const LEGEND='<div class="legend"><span><i class="sw action"></i>▲ Action — needs a fix</span><span><i class="sw watch"></i>● Watch — keep an eye on it</span></div>';
+let DRILL=null;   // {day} or {dow,hour}: problem entries behind a clicked chart mark
+const DOW=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const dowOf=t=>(new Date(t).getUTCDay()+6)%7, hourOf=t=>new Date(t).getUTCHours();
+const two=n=>String(n).padStart(2,'0');
+const inDrill=e=>e.t!=null&&e.level!=='info'&&(DRILL.day?dayOf(e.t)===DRILL.day:dowOf(e.t)===DRILL.dow&&hourOf(e.t)===DRILL.hour);
+const drillLabel=()=>DRILL.day?DRILL.day:DOW[DRILL.dow]+' '+two(DRILL.hour)+':00–'+two(DRILL.hour)+':59';
+// Stacked severity columns: items = [label, action, watch, drill attribute]
+function sevColumns(items){
+  const max=Math.max(1,...items.map(x=>x[1]+x[2]));
+  return LEGEND+'<div class="cols">'+items.map(([l,a,w,attr])=>`<div class="c${attr&&a+w?' click':''}" ${attr&&a+w?attr:''} title="${esc(l)}: ${a} action, ${w} watch"><div class="plot"><div class="n">${a+w||''}</div>`+
+    (w?`<div class="seg-w" style="height:${w/max*85}%"></div>`:'')+(a?`<div class="seg-a" style="height:${a/max*85}%"></div>`:'')+`</div><div class="lb">${esc(l)}</div></div>`).join('')+'</div>';
+}
+function heatmap(issues){
+  const g=DOW.map(()=>new Array(24).fill(0)); for(const e of issues) if(e.t!=null) g[dowOf(e.t)][hourOf(e.t)]++;
+  const max=Math.max(1,...g.flat());
+  const RAMP=['#e6dcfa','#cdb9f4','#ae90ea','#8f6adc','#7349c4','#59349f','#3d2273'];
+  return '<div class="heat"><span></span>'+Array.from({length:24},(_,h)=>`<span class="hh">${two(h)}</span>`).join('')+
+    g.map((row,d)=>`<span class="dd">${DOW[d]}</span>`+row.map((n,h)=>{ const i=n?Math.min(6,Math.floor(n/max*6.999)):-1;
+      return `<span class="cell${n?' click':''}" ${n?`data-dow="${d}" data-hour="${h}"`:''} title="${DOW[d]} ${two(h)}:00 — ${n} issues" style="${n?'background:'+RAMP[i]+';color:'+(i>2?'#fff':'#16232e'):''}">${n||''}</span>`; }).join('')).join('')+'</div>'+
+    '<div class="hint">Darker = more Action + Watch entries. Click a cell to read them.</div>';
+}
+const inBar=(n,max,cls)=>({html:`<div class="inbar"><span class="${cls||''}" style="width:${n/(max||1)*100}px"></span><b>${n}</b></div>`});
+// The three places to start, worded from the data on screen.
+function startHere(ev){
+  const out=[], pend=followUps(ev).filter(x=>x.sample&&!x.later), top=topAlarm(ev);
+  const days=countBy(ev.filter(e=>e.level!=='info'&&e.t!=null),e=>dayOf(e.t));
+  if(pend.length) out.push(['action',pend.length+' samples with a problem and no later validation','Confirm in LIS that each was reported','data-go="follow"']);
+  if(top) out.push(['watch',top.text+' — '+top.n+' times',top.type+(top.modules.length?' · '+top.modules.join(' and '):'')+(top.advice?' · '+top.advice:''),'data-go="errors"']);
+  if(days.length) out.push(['watch','Busiest problem day: '+days[0][0],days[0][1]+' Action + Watch entries','data-day="'+days[0][0]+'"']);
+  return out.length?'<div class="start">'+out.map(([l,t,sub,attr],i)=>`<div class="st ${l}" ${attr}><div class="num">${i+1}</div><div><b>${esc(t)}</b><div class="s">${esc(sub)}</div></div></div>`).join('')+'</div>':'<div class="hint">Nothing needs attention in this selection.</div>';
+}
+function kpiList(ev){
+  const eps=errorEpisodes(ev), fu=followUps(ev), valid=ev.filter(e=>e.sum==='Manual Validation').length, edits=ev.filter(e=>e.changes&&e.changes.length);
+  const downs=eps.reduce((s,x)=>s+(x.dur||0),0);
+  return [['Log entries',ev.length,new Set(ev.map(e=>dayOf(e.t))).size+' days'],
+    ['Analyzer errors',eps.length,eps.filter(x=>x.dur==null).length+' without a “removed” entry'],
+    ['Total error open time',fmtDur(downs),'All modules; may overlap'],
+    ['Analyzer prompts',ev.filter(e=>e.sum==='Analyzer prompt').length,'e.g. strip tray empty'],
+    ['Samples not analyzed',fu.filter(x=>x.cat==='notrun').length,fu.filter(x=>x.cat==='notrun'&&x.sample&&!x.later).length+' with no later validation'],
+    ['LIS issues',fu.filter(x=>x.cat==='lis').length,'Messages from the software'],
+    ['Manual validation',valid,''],
+    ['Manual result edits',edits.length,new Set(edits.map(e=>e.sample)).size+' sample']];
+}
+function overview(ev){
+  const TONE={'Analyzer errors':'watch','Analyzer prompts':'watch','Samples not analyzed':'action','LIS issues':'watch','Total error open time':'watch'};
+  let h=card('Where to look first',startHere(ev));
+  h+='<div class="kpis">'+kpiList(ev).map(([k,v,s])=>`<div class="kpi ${v&&TONE[k]||''}"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div><div class="s">${esc(s)}</div></div>`).join('')+'</div>';
+  const issues=ev.filter(e=>e.level!=='info');
+  h+=card('When do problems happen? (weekday × hour)',heatmap(issues));
+  const byDay=groupBy(issues.filter(e=>e.t!=null),e=>dayOf(e.t));
+  const days=[...byDay.keys()].sort().slice(-31);
+  h+=card('Problems by day — click a column',sevColumns(days.map(d=>{ const a=byDay.get(d); return [d.slice(8)+'/'+d.slice(5,7),a.filter(e=>e.level==='action').length,a.filter(e=>e.level==='watch').length,`data-day="${d}"`]; })));
+  const rows=CATS.map(([id,name])=>{ const a=ev.filter(e=>e.cat===id); return {id,name,a,n:a.length,act:a.filter(e=>e.level==='action').length,w:a.filter(e=>e.level==='watch').length}; }).filter(x=>x.n);
+  const max=Math.max(1,...rows.map(x=>x.act+x.w));
+  h+=card('Log by category (click a row for entries)',LEGEND+table(['Category','Summary (as in log)','Entries','Action + Watch'],
+    rows.map(x=>[x.name,countBy(x.a,e=>e.sum).map(y=>y[0]).join(', '),x.n,
+      {html:x.act+x.w?`<div class="stack"><span class="seg-a" style="width:${x.act/max*220}px"></span><span class="seg-w" style="width:${x.w/max*220}px"></span><b>${x.act+x.w}</b></div>`:'<span class="hint">—</span>'}]),50,i=>` class="click" data-cat="${rows[i].id}"`));
+  return h;
+}
+// ---------- error / alarm counts by period ----------
+let PERIOD='month';
+// Every error, analyzer prompt, software message and suspicious-sample alert; "removed" and "cleared" lines are not counted again.
+function alarmList(ev){
+  const out=[];
+  for(const e of ev){
+    let type='', text=e.text, module=e.module, code=e.code;
+    if(e.sum==='Report Error') type='Error';
+    else if(e.sum==='Analyzer prompt') type='Prompt';
+    else if(e.sum==='Message'){ type='Message'; text=(e.desc||e.text).replace(/No\.\s*\d+\s*(\(\))?/g,'No. #').replace(/\s+/g,' '); }
+    else if(e.sum==='Suspicious sample'){ type='Sample alert'; const c=/cause of error:([^,，]+)/i.exec(e.det); text=c?c[1].trim():'Suspicious sample'; }
+    else continue;
+    if(e.t!=null) out.push({t:e.t,type,module,code,text:text.replace(/\.$/,'')});
+  }
+  return out;
+}
+const periodOf=t=>PERIOD==='day'?dayOf(t):PERIOD==='month'?monthOf(t):dayOf(t-dowOf(t)*86400000);   // week = its Monday
+function alarmMatrix(ev){
+  const list=alarmList(ev), periods=[...new Set(list.map(a=>periodOf(a.t)))].sort();
+  const rows=[...groupBy(list,a=>[a.type,a.module,a.code,a.text].join('|'))].map(([,a])=>{ const n=countBy(a,x=>periodOf(x.t)), m=new Map(n);
+    return {type:a[0].type,module:a[0].module,code:a[0].code,text:a[0].text,total:a.length,by:periods.map(p=>m.get(p)||0)}; }).sort((a,b)=>b.total-a.total);
+  return {periods,rows,total:list.length};
+}
+const periodHead=p=>PERIOD==='month'?monthName(p):(PERIOD==='week'?'Week of ':'')+p.slice(8)+'/'+p.slice(5,7);
+// Seriousness by type; prompts stay plain.
+const TYPE_TAG={'Error':['t-error','▲'],'Message':['t-message','◆'],'Sample alert':['t-alert','●']};
+// A message about samples not being analyzed is as serious as an error (same wording test as classifyRow).
+const NOT_RUN=/not analy[sz]ed|unanaly[sz]ed|unloaded|still have tests/i;
+const isNotRun=(t,text)=>t==='Message'&&NOT_RUN.test(text)&&!/LIS/i.test(text);
+const seriousness=(t,text)=>t==='Error'||isNotRun(t,text)?'High':t==='Message'?'Medium':t==='Sample alert'?'Low':'';
+const typeTag=(t,text)=>{ if(!TYPE_TAG[t]) return t; const red=isNotRun(t,text);
+  return {html:`<span class="sev ${red?'t-error':TYPE_TAG[t][0]}">${red?'▲':TYPE_TAG[t][1]} ${t}</span>`}; };
+const TYPE_KEY='<div class="legend">Seriousness: <span><i class="sw t-error"></i>▲ Error, or samples not analyzed (highest)</span><span><i class="sw t-message"></i>◆ Other message (e.g. LIS)</span><span><i class="sw t-alert"></i>● Sample alert</span><span>Prompt — no colour</span></div>';
+// Most frequent alarm of any type, counted across every analyzer in the selection.
+const topAlarm=ev=>{ const g=[...groupBy(alarmList(ev),a=>a.type+'|'+a.text)].sort((a,b)=>b[1].length-a[1].length)[0];
+  return g?{type:g[1][0].type,text:g[1][0].text,n:g[1].length,modules:[...new Set(g[1].map(a=>a.module).filter(Boolean))],advice:adviceFor(g[1][0].text)}:null; };
+function alarmCard(ev){
+  const m=alarmMatrix(ev), shown=m.periods.slice(-14), skip=m.periods.length-shown.length;
+  const days=[...new Set(ev.map(e=>dayOf(e.t)))].filter(Boolean).sort();
+  const max=Math.max(1,...m.rows.flatMap(r=>r.by.slice(skip)));
+  const heat=n=>n?{html:`<span class="hot" style="background:rgba(143,106,220,${(0.15+0.55*n/max).toFixed(2)})">${n}</span>`}:'';
+  const foot=['','','','All errors and alarms',m.total,...shown.map((p,i)=>m.rows.reduce((s,r)=>s+r.by[skip+i],0))];
+  return card('How many times — each error and alarm'+(days.length?', '+days[0]+' to '+days[days.length-1]:''),
+    '<div class="toolrow"><label>Count by <select id="periodSel">'+['day','week','month'].map(p=>`<option value="${p}" ${p===PERIOD?'selected':''}>${p}</option>`).join('')+'</select></label><span class="hint">Use the date boxes above to choose the period.</span></div>'+TYPE_KEY+
+    table(['Type','Module','Code','Message','Total',...shown.map(periodHead)],m.rows.map(r=>[typeTag(r.type,r.text),r.module,r.code,r.text,{html:'<b>'+r.total+'</b>'},...r.by.slice(skip).map(heat)]).concat(m.rows.length?[foot]:[]),1000)+
+    (skip?`<div class="hint">Showing the latest ${shown.length} of ${m.periods.length} ${PERIOD}s; Total covers all of them, and Excel has every column.</div>`:''));
+}
+function errorsView(ev){
+  const rows=errorRows(ev), max=Math.max(1,...rows.map(r=>r.n));
+  const longest=Math.max(0,...errorEpisodes(ev).map(x=>x.dur||0));
+  return alarmCard(ev)+card('Errors and prompts ranked by frequency',table(['Module','Code','Message','Times','Median open','Total open','Last seen','Suggested first check'],
+      rows.map(r=>[r.module,r.code,r.text,inBar(r.n,max),fmtDur(r.median),fmtDur(r.total),fmtDT(r.last),r.advice])))+
+    '<div class="hint" style="font-size:11px">Suggestions are general first checks based on the message text, not service manual procedures</div>'+
+    card('Each error occurrence',table(['','Start','Removed','Duration','Module','Code','Message','Operator'],
+      occurrences(ev).map(x=>[aroundBtn(x),fmtDT(x.start),x.prompt?'—':x.end==null?{html:'<span class="sev action">▲ Not found</span>'}:fmtDT(x.end),
+        x.dur!=null&&x.dur===longest&&longest?{html:'<span class="sev watch">● '+fmtDur(x.dur)+' (longest)</span>'}:fmtDur(x.dur),x.module,x.code,x.text,x.who])));
+}
+function followView(ev){
+  const fu=followUps(ev);
+  const t=list=>table(['Time','Sample ID','Detail','Analyzer suggestion','Later validation / edit'],list.map(x=>[fmtDT(x.t),sampleLink(x.sample),x.desc,x.hint,x.later?fmtDT(x.later):!x.sample?'No sample ID':{html:'<span class="abn">Not found</span>'}]));
+  return '<div class="notice">“Not found” means the loaded log has no later validation or edit for that Sample ID. Check the LIS or the analyzer before concluding a result is missing.</div>'+
+    card('Samples not analyzed',t(fu.filter(x=>x.cat==='notrun')))+card('LIS issues',t(fu.filter(x=>x.cat==='lis')));
+}
+function validView(ev){
+  const who=ev.filter(e=>e.cat==='valid'||e.cat==='edit'||e.cat==='sample');
+  const ch=ev.flatMap(e=>e.changes||[]);
+  let h=card('By operator',table(['Operator','Validate','Undo validate','Result edits','Sample ID edits','Deletions'],
+    [...groupBy(who,e=>e.who||'(not recorded)')].map(([u,a])=>[u,a.filter(e=>e.sum==='Manual Validation').length,a.filter(e=>e.sum==='Undo Valid.').length,a.filter(e=>e.cat==='edit').length,a.filter(e=>e.sum==='Edit Sample ID').length,a.filter(e=>e.sum==='Delete Sample').length])));
+  h+=card('Most edited parameters — input for rule / auto-validation review',table(['Parameter','Times','Common changes'],
+    [...groupBy(ch,c=>c.param)].sort((a,b)=>b[1].length-a[1].length).map(([p,a])=>[p,a.length,countBy(a,c=>c.from+' → '+c.to).slice(0,3).map(x=>x[0]+' ('+x[1]+')').join(', ')])));
+  h+=card('Sample ID edits / deletions / undo validation',table(['Time','Type','Sample ID','New ID','Operator'],
+    ev.filter(e=>e.sum==='Edit Sample ID'||e.sum==='Delete Sample'||e.sum==='Undo Valid.').reverse().map(e=>[fmtDT(e.t),e.sum,e.sum==='Edit Sample ID'?((/Edit sample ID:\s*([^\s\[]+)\s*->/.exec(e.det)||[])[1]||e.sample):sampleLink(e.sample),e.newId?sampleLink(e.newId):'',e.who])));
+  return h;
+}
+function reagentView(ev){
+  const r=ev.filter(e=>e.reagent);
+  return card('Reagent / strip recharges',table(['Time','Item','Lot','Expiry','Size','Remaining','Status','Operator'],
+      r.slice().reverse().map(e=>{ const exp=parseDate(e.reagent.exp,'dmy'); return [fmtDT(e.t),e.reagent.name,e.reagent.lot,e.reagent.exp,e.reagent.spec,e.reagent.left,exp!=null&&exp<e.t?{html:'<span class="abn">Expired when loaded</span>'}:'',e.who]; })))+
+    card('Urine color calculated by analyzer',table(['Color','Count'],countBy(ev,e=>e.color)));
+}
+function logView(ev){
+  const list=ev.filter(e=>DRILL?inDrill(e)&&(!CAT||e.cat===CAT):(!CAT||e.cat===CAT)&&(CAT||!$('hideRoutine').checked||e.cat!=='routine')).slice().reverse();
+  return card('Log entries'+(CAT?' — '+CAT_NAME[CAT]:'')+' ('+list.length+')',
+    '<div class="toolrow"><select id="catSel"><option value="">All categories</option>'+CATS.map(([id,n])=>`<option value="${id}" ${id===CAT?'selected':''}>${n}</option>`).join('')+'</select>'+
+    (DRILL?`<button class="pill" data-undrill="1">Problems on ${esc(drillLabel())} ✕</button>`:'')+'</div>'+
+    table(['Level','Time','Category','Summary','Detail','Sample ID','Operator'],list.map(e=>[badge(e.level),fmtDT(e.t),CAT_NAME[e.cat],e.sum,e.det.slice(0,240),sampleLink(e.sample),e.who]),500,i=>` class="lv-${list[i].level}"`));
+}
+function sampleView(ev){
+  const list=EVENTS.filter(e=>e.sample===SAMPLE||e.newId===SAMPLE);
+  return card('History of Sample ID '+SAMPLE+' ('+list.length+' entries)',table(['Level','Time','Category','Summary','Detail','Operator','File'],
+    list.map(e=>[badge(e.level),fmtDT(e.t),CAT_NAME[e.cat],e.sum,e.det,e.who,e.file])));
+}
+const TABS=[['overview','Overview'],['errors','Error'],['follow','Follow-up'],['valid','Validate / Result edits'],['reagent','Reagents / Color'],['monthly','Monthly report'],['log','Classified log']];
+function render(){
+  const d=$('detail');
+  const skipped=SKIPPED.length?'<div class="notice">Files not read (not an operation log): '+SKIPPED.map(esc).join(', ')+'</div>':'';
+  $('tabs').innerHTML=EVENTS.length?TABS.map(([id,n])=>`<button data-v="${id}" class="${id===VIEW?'on':''}">${n}</button>`).join(''):'';
+  if(!EVENTS.length){ d.innerHTML=skipped+'<div class="welcome"><div class="drop"><b>Drop EU series log files (Log_*.csv) here</b><br><br>Several files or analyzers can be loaded together<br>Source files are not modified; data stays on this computer</div></div>'; return; }
+  const ev=filtered();
+  document.body.classList.toggle('monthly',VIEW==='monthly');
+  const body=VIEW==='overview'?overview(ev):VIEW==='errors'?errorsView(ev):VIEW==='follow'?followView(ev):VIEW==='valid'?validView(ev):VIEW==='reagent'?reagentView(ev):VIEW==='monthly'?monthlyView():VIEW==='sample'?sampleView(ev):VIEW==='around'?aroundView():logView(ev);
+  d.innerHTML='<div id="printHead"><h1>EU series Log Classifier</h1><div class="sub">'+esc(dayOf(ev[0]&&ev[0].t)+' → '+dayOf(ev.length?ev[ev.length-1].t:null))+' · '+esc(FILES.map(f=>f.name).join(', '))+'</div></div>'+skipped+'<div class="dash">'+body+'</div>';
+}
+
+// ---------- ±10 minutes around one error ----------
+let AROUND=null, AROUND_ALL=false;   // the chosen error occurrence; show routine lines too
+const AROUND_MS=10*60000;
+// Ordinary errors first, then analyzer prompts (which have no "removed" entry).
+const occurrences=ev=>errorEpisodes(ev).concat(ev.filter(e=>e.sum==='Analyzer prompt').map(e=>({start:e.t,end:null,dur:null,module:e.module,code:e.code,text:e.text,who:e.who,file:e.file,prompt:true})))
+  .filter(x=>x.start!=null).sort((a,b)=>b.start-a.start);
+const occKey=x=>[x.file,x.start,x.module,x.code,x.text].join('|');
+const aroundBtn=x=>({html:`<button class="pill mini" data-around="${esc(occKey(x))}">±10 min</button>`});
+const offset=ms=>{ const s=Math.round(Math.abs(ms)/1000); return (ms<0?'−':'+')+Math.floor(s/60)+':'+two(s%60); };
+function windowOf(x){ return EVENTS.filter(e=>e.file===x.file&&e.t!=null&&Math.abs(e.t-x.start)<=AROUND_MS); }
+function aroundView(){
+  const x=AROUND, win=windowOf(x);
+  const strip=win.filter(e=>e.sum==='Color block calculate result');
+  const before=strip.filter(e=>e.t<x.start).pop(), after=strip.find(e=>e.t>x.start);
+  const others=win.filter(e=>e.level!=='info'&&!(e.t===x.start&&e.text===x.text));
+  const affected=[...new Set(win.filter(e=>e.cat==='notrun'&&e.sample).map(e=>e.sample))];
+  const facts=[
+    ['Removed',x.prompt?'No “removed” entry for prompts':x.end==null?'Not found in the log':fmtDT(x.end)+' ('+fmtDur(x.dur)+')'+(x.dur>AROUND_MS?' — after this window':'')],
+    ['Last strip result before',before?{html:offset(before.t-x.start)+' · '+sampleLink(before.sample).html}:'None in the 10 minutes before'],
+    ['First strip result after',after?{html:offset(after.t-x.start)+' · '+sampleLink(after.sample).html}:'None in the 10 minutes after'],
+    ['Samples reported not analyzed',affected.length?{html:affected.map(id=>sampleLink(id).html).join(', ')}:'None'],
+    ['Other Action / Watch entries',others.length]];
+  const list=win.filter(e=>AROUND_ALL||e.cat!=='routine');
+  const rows=list.map(e=>[offset(e.t-x.start),badge(e.level),fmtDT(e.t).slice(11),e.sum,e.det.slice(0,240),sampleLink(e.sample),e.who]);
+  const mark=list.map(e=>e.t===x.start&&e.text===x.text&&e.module===x.module);
+  return '<div class="toolrow"><button data-go="errors">← Back to errors</button></div>'+
+    card('Around this error: '+x.text.replace(/\.$/,''),'<div class="hint">'+esc(fmtDT(x.start)+' · '+(x.module||'—')+(x.code?' · code '+x.code:'')+' · '+x.file)+'</div>'+
+      table(['Question','Answer'],facts)+(adviceFor(x.text)?'<div class="notice">Suggested first check: '+esc(adviceFor(x.text))+'</div>':''))+
+    card('Timeline, 10 minutes before and after ('+list.length+' entries)',
+      `<div class="toolrow"><label><input type="checkbox" id="aroundAll" ${AROUND_ALL?'checked':''}> Show routine steps too (${win.length-win.filter(e=>e.cat!=='routine').length})</label></div>`+
+      table(['From error','Level','Time','Summary','Detail','Sample ID','Operator'],rows,1000,i=>` class="lv-${list[i].level}${mark[i]?' this':''}"`));
+}
+
+// ---------- monthly report ----------
+// Always covers whole months of one analyzer file (or all); search/date/level filters do not apply.
+let MONTH='', NOTES={};
+const MONTH_NAMES=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const monthName=m=>MONTH_NAMES[+m.slice(5)-1]+' '+m.slice(0,4);
+const monthOf=ms=>dayOf(ms).slice(0,7);
+const scopeEvents=file=>file?EVENTS.filter(e=>e.file===file):EVENTS;
+const monthList=all=>[...new Set(all.filter(e=>e.t!=null).map(e=>monthOf(e.t)))].sort();
+function monthStats(all,m){
+  const ev=all.filter(e=>monthOf(e.t)===m);
+  const ids=list=>new Set(list.map(e=>e.sample).filter(Boolean));
+  const strip=ids(ev.filter(e=>e.sum==='Color block calculate result'));
+  const edits=ev.filter(e=>e.changes&&e.changes.length), edited=ids(edits);
+  const eps=errorEpisodes(all).filter(x=>monthOf(x.start)===m);
+  const fu=followUps(all).filter(x=>monthOf(x.t)===m);
+  const days=[...new Set(ev.map(e=>dayOf(e.t)))].sort();
+  return {ev,days,total:ids(ev).size,strip:strip.size,edited:edited.size,editedStrip:[...edited].filter(x=>strip.has(x)).length,edits,
+    valid:ev.filter(e=>e.sum==='Manual Validation').length,undo:ev.filter(e=>e.sum==='Undo Valid.').length,
+    reexam:ev.filter(e=>e.sum==='Auto Re-exam').length,errors:eps.length,down:eps.reduce((s,x)=>s+(x.dur||0),0),
+    prompts:ev.filter(e=>e.sum==='Analyzer prompt').length,notrun:fu.filter(x=>x.cat==='notrun'),lis:fu.filter(x=>x.cat==='lis').length,
+    pending:fu.filter(x=>x.sample&&!x.later),refills:ev.filter(e=>e.reagent)};
+}
+// label, value getter, per-day comparison (counts depend on how many days the log covers)
+const METRICS=[
+  ['Total samples seen in log',s=>s.total,true],
+  ['Samples with strip color result',s=>s.strip,true],['Manual validation',s=>s.valid,true],['Undo validate',s=>s.undo,true],
+  ['Samples with manual edits',s=>s.edited,true],['Auto Re-exam',s=>s.reexam,true],
+  ['Analyzer errors',s=>s.errors,true],['Error open time (min)',s=>Math.round(s.down/60000),true],['Analyzer prompts',s=>s.prompts,true],
+  ['Samples not analyzed',s=>s.notrun.length,true],['Abnormal LIS messages',s=>s.lis,true],['No later validation (follow up)',s=>s.pending.length,true]];
+function monthCompare(cur,prev){
+  return METRICS.map(([label,get])=>{
+    const a=get(cur), ad=a/(cur.days.length||1), b=prev?get(prev):null, bd=prev?b/(prev.days.length||1):null;
+    const ch=!prev?'—':bd===0?(ad===0?'same':'new'):((ad-bd)/bd*100>=0?'+':'')+((ad-bd)/bd*100).toFixed(0)+'%';
+    return [label,a,+ad.toFixed(1),prev?b:'—',prev?+bd.toFixed(1):'—',ch];
+  });
+}
+const pct=(a,b)=>b?(a/b*100).toFixed(1)+'%':'—';
+function highlights(cur){
+  const out=[], top=topAlarm(cur.ev), par=countBy(cur.edits.flatMap(e=>e.changes),c=>c.param).slice(0,3);
+  if(top) out.push('Most frequent alarm: '+top.text+' ('+top.type+(top.modules.length?', '+top.modules.join(' and '):'')+') '+top.n+' times'+(top.advice?' — '+top.advice:''));
+  else out.push('No errors or alarms this month');
+  if(cur.errors) out.push('Analyzer errors: '+cur.errors+', total open time '+fmtDur(cur.down));
+  if(cur.strip) out.push('Manual edits: '+pct(cur.editedStrip,cur.strip)+' of strip samples'+(par.length?' — most edited: '+par.map(x=>x[0]+' ('+x[1]+')').join(', '):''));
+  if(cur.notrun.length||cur.lis) out.push('Samples not analyzed: '+cur.notrun.length+', abnormal LIS messages: '+cur.lis+', with no later validation: '+cur.pending.length);
+  return out;
+}
+function monthContext(){
+  const file=$('fileSel').value, all=scopeEvents(file), months=monthList(all);
+  if(!months.includes(MONTH)) MONTH=months[months.length-1]||'';
+  const i=months.indexOf(MONTH);
+  return {file,all,months,cur:monthStats(all,MONTH),prevM:i>0?months[i-1]:'',prev:i>0?monthStats(all,months[i-1]):null};
+}
+function coverage(m,days){
+  if(!days.length) return {text:'No data',partial:true};
+  const last=new Date(Date.UTC(+m.slice(0,4),+m.slice(5),0)).getUTCDate();
+  return {text:'Data for days '+(+days[0].slice(8))+'–'+(+days[days.length-1].slice(8))+' (log present on '+days.length+' of '+last+' days)',
+    partial:+days[0].slice(8)>1||+days[days.length-1].slice(8)<last};
+}
+function monthlyView(){
+  const {file,all,months,cur,prevM,prev}=monthContext();
+  const cov=coverage(MONTH,cur.days), key=MONTH+'|'+file;
+  let h='<div class="card monbar"><label>Month <select id="monSel">'+months.map(m=>`<option value="${m}" ${m===MONTH?'selected':''}>${monthName(m)}</option>`).join('')+'</select></label> <span class="hint">Choose the analyzer in the file box above · PDF to print · search, date and level filters do not apply here</span></div>';
+  h+='<div class="rephead"><h2>Monthly Summary Report — EU series (Urinalysis)</h2><div>'+esc(monthName(MONTH))+' · '+esc(cov.text)+'</div><div class="hint">'+esc(file||FILES.map(f=>f.name).join(', '))+'</div></div>';
+  if(cov.partial) h+='<div class="notice">Partial month — compare with other months using the per-day average</div>';
+  h+=card('Key points','<ul class="hl">'+highlights(cur).map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>');
+  h+=card('Indicators'+(prevM?' vs '+monthName(prevM):' (no previous month)'),
+    table(['Indicator','This month','Per day','Previous month','Per day','Change (per day)'],monthCompare(cur,prev))+
+    '<div class="hint">Total samples = unique Sample IDs in any log entry this month; it is not the LIS workload. Per-day values use days that have log entries'+(prev&&coverage(prevM,prev.days).partial?' · previous month is also partial':'')+'</div>');
+  const files=file?[]:FILES.filter(f=>cur.ev.some(e=>e.file===f.name));
+  if(files.length>1){ const st=files.map(f=>monthStats(scopeEvents(f.name),MONTH));
+    h+=card('By file / analyzer',table(['Indicator',...files.map(f=>f.name)],METRICS.map(([l,get])=>[l,...st.map(get)]))); }
+  const key2=a=>[a.type,a.module,a.code,a.text].join('|'), prevN=new Map(prev?countBy(alarmList(prev.ev),key2):[]);
+  h+=card('All errors and alarms this month ('+alarmList(cur.ev).length+' times)',table(['Type','Module','Code','Message','This month','Previous month','Suggested first check'],
+    [...groupBy(alarmList(cur.ev),key2)].sort((a,b)=>b[1].length-a[1].length).map(([k,a])=>[typeTag(a[0].type,a[0].text),a[0].module,a[0].code,a[0].text,a.length,prev?prevN.get(k)||0:'—',adviceFor(a[0].text)])));
+  const par=[...groupBy(cur.edits.flatMap(e=>e.changes.map(c=>({p:c.param,s:e.sample}))),x=>x.p)].sort((a,b)=>b[1].length-a[1].length).slice(0,5);
+  h+=card('Most edited parameters',table(['Parameter','Times','Samples','% of strip samples'],par.map(([p,a])=>{ const n=new Set(a.map(x=>x.s)).size; return [p,a.length,n,pct(n,cur.strip)]; })));
+  h+=card('To follow up — no later validation / edit ('+cur.pending.length+')',table(['Time','Sample ID','Detail'],cur.pending.map(x=>[fmtDT(x.t),sampleLink(x.sample),x.desc]),30));
+  h+=card('Reagent / strip recharges — summary (each recharge is listed in Excel)',table(['Item','Recharges','Lots used'],
+    [...groupBy(cur.refills,e=>e.reagent.name)].map(([n,a])=>[n,a.length,[...new Set(a.map(e=>e.reagent.lot))].join(', ')])));
+  const byDay=new Map(); cur.ev.filter(e=>e.level!=='info').forEach(e=>byDay.set(+dayOf(e.t).slice(8),(byDay.get(+dayOf(e.t).slice(8))||0)+1));
+  const len=new Date(Date.UTC(+MONTH.slice(0,4),+MONTH.slice(5),0)).getUTCDate();
+  h+=card('Daily issues (Action + Watch)',hist(Array.from({length:len},(_,i)=>[String(i+1),byDay.get(i+1)||0])));
+  h+=card('Remarks / actions',`<textarea id="note" data-key="${esc(key)}" rows="4" placeholder="Type remarks before printing">${esc(NOTES[key]||'')}</textarea><div class="sign"><span>Prepared by ______________________</span><span>Reviewed by ______________________</span><span>Date ______________</span></div>`);
+  return h;
+}
+function monthSheets(){
+  const file=$('fileSel').value, all=scopeEvents(file), months=monthList(all), st=months.map(m=>monthStats(all,m));
+  return [{name:'Monthly',rows:[['Indicator',...months.map(monthName)],['Days with log',...st.map(s=>s.days.length)],...METRICS.map(([l,get])=>[l,...st.map(get)])]}];
+}
+
+// ---------- Excel ----------
+function sheets(ev){
+  return [{name:'Summary',rows:[['Item','Value','Note'],...kpiList(ev),[],['Category','Count'],...countBy(ev,e=>CAT_NAME[e.cat])]},
+    {name:'Alarm count',rows:(m=>[['Type','Seriousness','Module','Code','Message','Total',...m.periods.map(periodHead)],...m.rows.map(r=>[r.type,seriousness(r.type,r.text),r.module,r.code,r.text,r.total,...r.by])])(alarmMatrix(ev))},
+    {name:'Errors and prompts only',rows:[['Module','Code','Message','Times','Median open (min)','Total open (min)','Last seen','Suggestion'],...errorRows(ev).map(r=>[r.module,r.code,r.text,r.n,r.median==null?'':+(r.median/60000).toFixed(1),r.total==null?'':+(r.total/60000).toFixed(1),fmtDT(r.last),r.advice])]},
+    {name:'Follow up',rows:[['Time','Sample ID','Category','Detail','Later validation'],...followUps(ev).map(x=>[fmtDT(x.t),x.sample,CAT_NAME[x.cat],x.desc,x.later?fmtDT(x.later):x.sample?'Not found':'No sample ID'])]},
+    {name:'Edits',rows:[['Time','Sample ID','Parameter','From','To','Operator'],...ev.flatMap(e=>(e.changes||[]).map(c=>[fmtDT(e.t),e.sample,c.param,c.from,c.to,e.who]))]},
+    {name:'Reagent',rows:[['Time','Item','Lot','Expiry','Size','Remaining'],...ev.filter(e=>e.reagent).map(e=>[fmtDT(e.t),e.reagent.name,e.reagent.lot,e.reagent.exp,e.reagent.spec,e.reagent.left])]},
+    {name:'Classified log',rows:[['Time','Level','Category','Summary','Module','Code','Sample ID','Detail','Operator','File'],...ev.slice(0,1000000).map(e=>[fmtDT(e.t),LEVELS[e.level],CAT_NAME[e.cat],e.sum,e.module,e.code,e.sample,e.det.slice(0,32000),e.who,e.file])]}];
+}
+$('xlsBtn').onclick=()=>{ if(!EVENTS.length) return;
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([buildXlsx(VIEW==='monthly'?monthSheets().concat(sheets(monthContext().cur.ev).filter(x=>x.name!=='Classified log')):sheets(filtered()))],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+  a.download=(VIEW==='monthly'?'EU_series_monthly_'+MONTH+'_':'EU_series_log_')+new Date().toISOString().slice(0,10).replace(/-/g,'')+'.xlsx'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000); };
+$('pdfBtn').onclick=()=>window.print();
+$('clearBtn').onclick=()=>{ EVENTS=[]; FILES=[]; SKIPPED=[]; VIEW='overview'; CAT=''; AROUND=null; DRILL=null; $('fileSel').innerHTML='<option value="">All files / analyzers</option>'; render(); };
+$('file').onchange=e=>{ const f=[...e.target.files]; e.target.value=''; loadFiles(f); };
+document.body.addEventListener('dragover',e=>e.preventDefault());
+document.body.addEventListener('drop',e=>{ e.preventDefault(); loadFiles(e.dataTransfer.files); });
+let typing=null; $('search').oninput=()=>{ clearTimeout(typing); typing=setTimeout(render,300); };
+['dFrom','dTo','fileSel','lvSel','hideRoutine'].forEach(id=>$(id).onchange=render);
+$('tabs').onclick=e=>{ const b=e.target.closest('button'); if(b){ VIEW=b.dataset.v; CAT=''; DRILL=null; render(); $('detail').scrollTop=0; } };
+$('detail').onclick=e=>{
+  const s=e.target.closest('[data-sample]'), c=e.target.closest('[data-cat]'), go=e.target.closest('[data-go]'), day=e.target.closest('[data-day]'), cell=e.target.closest('[data-dow]');
+  const ar=e.target.closest('[data-around]');
+  if(ar){ AROUND=occurrences(EVENTS).find(x=>occKey(x)===ar.dataset.around); if(AROUND){ VIEW='around'; render(); $('detail').scrollTop=0; } return; }
+  if(e.target.closest('[data-undrill]')){ DRILL=null; render(); return; }
+  if(go||day||cell){ CAT=''; DRILL=day?{day:day.dataset.day}:cell?{dow:+cell.dataset.dow,hour:+cell.dataset.hour}:null; VIEW=go?go.dataset.go:'log'; render(); $('detail').scrollTop=0; return; }
+  if(s){ e.preventDefault(); SAMPLE=s.getAttribute('data-sample'); VIEW='sample'; render(); $('detail').scrollTop=0; }
+  else if(c){ CAT=c.getAttribute('data-cat'); VIEW='log'; render(); $('detail').scrollTop=0; }
+};
+$('detail').onchange=e=>{ if(e.target.id==='periodSel'){ PERIOD=e.target.value; render(); } if(e.target.id==='aroundAll'){ AROUND_ALL=e.target.checked; render(); } if(e.target.id==='catSel'){ CAT=e.target.value; render(); }
+  if(e.target.id==='monSel'){ MONTH=e.target.value; render(); } };
+$('detail').oninput=e=>{ if(e.target.id==='note') NOTES[e.target.dataset.key]=e.target.value; };
+render();
+
+</script>
+</body>
+</html>

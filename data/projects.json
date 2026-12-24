@@ -11,5 +11,18 @@
                 "url": "projects/cloudflare-tutorial/index.html"
             }
         ]
+    },
+    {
+        "id": "eu_series_log_classifier",
+        "name": "EU series Log Classifier",
+        "description": "Urinalysis operation log viewer: errors and alarms by seriousness, follow-up list and monthly summary report, with Excel and PDF export. Files stay on your computer.",
+        "status": "Completed",
+        "targetDate": "Q4 2026",
+        "attachments": [
+            {
+                "name": "Open Web App",
+                "url": "projects/eu-series-log-classifier/index.html"
+            }
+        ]
     }
 ]
